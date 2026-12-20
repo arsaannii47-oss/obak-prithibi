@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arsaannii47-oss.github.io/obak-prithibi/sitemap.xml
