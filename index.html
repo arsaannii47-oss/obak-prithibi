@@ -57,8 +57,8 @@ body.offline .chip.active,.chip.active{background:linear-gradient(180deg,#f5c542
 h2.sec,.dayhead,footer,.view>p.meta,.view>label.meta{text-shadow:0 2px 16px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.7)}
 h2.sec{color:#f5c542;font-size:1.3rem;display:flex;gap:.5rem;align-items:center;margin:2rem 0 .75rem}
 .grid{display:grid;gap:1rem}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-article.card{border-radius:24px;padding:1.25rem;display:flex;flex-direction:column;height:100%;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 10px 28px rgba(0,0,0,.38);content-visibility:auto;contain-intrinsic-block-size:auto 400px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
-article.card.large{contain-intrinsic-block-size:auto 540px}
+article.card{border-radius:24px;padding:1.25rem;display:flex;flex-direction:column;height:100%;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 10px 28px rgba(0,0,0,.38);content-visibility:auto;contain-intrinsic-block-size:auto 360px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
+article.card.large{contain-intrinsic-block-size:auto 430px}
 @media(hover:hover){article.card:hover{transform:translateY(-4px);border-color:rgba(245,197,66,.75)}}
 .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem}
 .cat.funny{border-color:rgba(45,212,191,.55);background:rgba(45,212,191,.14);color:#99f6e4}
@@ -77,6 +77,16 @@ h2.sec.funny-sec{color:#5eead4}
 .lesson b{color:#5eead4;font-size:.92rem;display:flex;gap:.4rem;align-items:center}
 .lesson p{color:#e6fff9;margin:.25rem 0 0;line-height:1.65}
 .source{margin-top:1rem;align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:.25rem .5rem;color:#f5c542;font-weight:600;text-underline-offset:4px;text-decoration-color:rgba(212,175,55,.6)}
+/* Feed preview: title + a few lines that give the gist; the full story,
+   the lesson and the source link open from the button below. */
+.details[hidden]{display:none}
+.details{animation:detailsIn .45s var(--ease) both}
+@keyframes detailsIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+.expandbtn{margin-top:1rem;align-self:flex-start;display:inline-flex;align-items:center;gap:.45rem;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.12);color:#f9e29c;border-radius:999px;padding:.45rem 1.1rem;font-weight:700}
+.expandbtn.funny{border-color:rgba(45,212,191,.55);background:rgba(45,212,191,.12);color:#99f6e4}
+body.offline .expandbtn{border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.12);color:#fecaca}
+.expandbtn .chev{transition:transform .35s var(--ease);font-size:.85em;line-height:1}
+.expandbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .dayhead{display:flex;align-items:center;gap:.75rem;margin:2.5rem 0 1rem}
 .dayhead h2{color:#f9e29c;font-size:1.15rem;margin:0;white-space:nowrap}
 .dayhead span{color:var(--dim);font-size:.9rem;white-space:nowrap}
@@ -122,7 +132,7 @@ body.large main{zoom:1.12}
    no rise animation, snappier pill. */
 body.saver .glass,body.saver nav.bottom .pill{backdrop-filter:none;-webkit-backdrop-filter:none}
 body.saver #earth-bg img{opacity:.45}
-body.saver .rise,body.saver .view.active{animation:none}
+body.saver .rise,body.saver .view.active,body.saver .details{animation:none}
 body.saver article.card{transition:none}
 .danger.armed{background:rgba(185,28,28,.85);color:#fff;border-color:rgba(248,113,113,.9)}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
@@ -282,19 +292,44 @@ var STORIES=[{"id": "funny-9", "titleBn": "ক্রিসমাসের কে
 var BN="০১২৩৪৫৬৭৮৯";
 function bn(n){return String(n).replace(/[0-9]/g,function(d){return BN[+d]})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var liked={}, filter="সব", view="home";
+var liked={}, expanded={}, cardSeq=0, filter="সব", view="home";
+/* Feed preview: the first sentences, enough lines for the reader to grasp
+   what the story is about — not a one-line teaser, not the whole story.
+   Sentence-aware so it never stops mid-thought; the last sentence stays
+   hidden for the expanded view unless the preview would be too short. */
+function previewBn(text,large){
+  var t=String(text||"").trim(), target=large?205:168, cap=large?285:250;
+  if(t.length<=target)return t;
+  var sents=t.match(/[^।!?]+[।!?]+["'”’)]*\s*|[^।!?]+$/g)||[t];
+  var out="";
+  for(var i=0;i<sents.length;i++){
+    if(out&&out.trim().length>=target)break;
+    if(i>=3)break;
+    if(i===sents.length-1&&out.trim().length>=130)break;
+    out+=sents[i];
+  }
+  out=out.trim();
+  if(out.length>cap)out=out.slice(0,cap).replace(/\s+\S*$/,"")+"…";
+  return out;
+}
+function expandLabel(s,open){return open?"কম দেখাও":(s.category==="মজার খবর"?"পুরো মজার খবরটা পড়ো":"পুরো ঘটনা পড়ো")}
 var heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
 function card(s,large,i){
   var on=!!liked[s.id];
+  var open=!!expanded[s.id];
+  var uid=++cardSeq;
   var funny=s.category==="মজার খবর";
   return '<article class="card glass'+((i||0)<8?" rise":"")+(large?" large":"")+'" style="--d:'+(Math.min(i||0,8)*70)+'ms">'
   +'<div class="top"><span class="cat'+(funny?" funny":"")+'">'+(funny?"☺ ":"✦ ")+esc(s.category)+'</span>'
   +'<button type="button" class="heart'+(on?" on":"")+'" data-like="'+s.id+'" aria-pressed="'+on+'" aria-label="'+esc(on?"“"+s.titleBn+"” পছন্দের তালিকা থেকে সরাও":"“"+s.titleBn+"” পছন্দের তালিকায় রাখো")+'">'+heart+'</button></div>'
   +'<h3 class="font-display">'+esc(s.titleBn)+'</h3>'
   +(s.placeBn?'<p class="place">◎ '+esc(s.placeBn)+'</p>':"")
-  +'<p class="summary">'+esc(s.summaryBn)+'</p>'
+  +'<p class="summary">'+esc(open?s.summaryBn:previewBn(s.summaryBn,large))+'</p>'
+  +'<div class="details" id="details-'+uid+'"'+(open?"":" hidden")+'>'
   +'<div class="lesson"><b>'+(funny?"☺ মজার কথা":"✦ যা শিখলাম")+'</b><p>'+esc(s.lessonBn)+'</p></div>'
   +'<a class="source" href="'+esc(s.sourceUrl)+'" target="_blank" rel="noreferrer" aria-label="সূত্রে পুরো খবর পড়ো: '+esc(s.titleBn)+'">সূত্র: '+esc(s.sourceName)+' — পুরো খবর পড়ো ↗</a>'
+  +'</div>'
+  +'<button type="button" class="expandbtn'+(funny?" funny":"")+'" data-expand="'+esc(s.id)+'" aria-expanded="'+open+'" aria-controls="details-'+uid+'" aria-label="'+esc(expandLabel(s,open)+": "+s.titleBn)+'">'+expandLabel(s,open)+' <span class="chev" aria-hidden="true">⌄</span></button>'
   +'</article>';
 }
 function renderFilters(){
@@ -450,6 +485,27 @@ function go(v){
   window.scrollTo({top:0,behavior:document.body.classList.contains("calm")?"auto":"smooth"});
 }
 document.addEventListener("click",function(e){
+  var exp=e.target.closest("[data-expand]");
+  if(exp){
+    var eid=exp.getAttribute("data-expand");
+    expanded[eid]=!expanded[eid];
+    var estory=null;STORIES.forEach(function(x){if(String(x.id)===String(eid))estory=x});
+    if(estory){
+      /* Sync every copy of this card (home/search/liked) in place —
+         no re-render, so expanding never makes the feed jump or lag. */
+      var ebtns=document.querySelectorAll('[data-expand="'+eid+'"]');
+      for(var ei=0;ei<ebtns.length;ei++){
+        var art=ebtns[ei].closest("article.card");
+        if(!art)continue;
+        art.querySelector(".summary").textContent=expanded[eid]?estory.summaryBn:previewBn(estory.summaryBn,art.classList.contains("large"));
+        art.querySelector(".details").hidden=!expanded[eid];
+        ebtns[ei].setAttribute("aria-expanded",String(!!expanded[eid]));
+        ebtns[ei].setAttribute("aria-label",expandLabel(estory,expanded[eid])+": "+estory.titleBn);
+        ebtns[ei].innerHTML=expandLabel(estory,expanded[eid])+' <span class="chev" aria-hidden="true">⌄</span>';
+      }
+    }
+    return;
+  }
   var like=e.target.closest("[data-like]");
   if(like){
     var id=like.getAttribute("data-like");liked[id]=!liked[id];
