@@ -313,6 +313,22 @@ var BN="০১২৩৪৫৬৭৮৯";
 function bn(n){return String(n).replace(/[0-9]/g,function(d){return BN[+d]})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var liked={}, filter="সব", view="home";
+/* Baked fallback hero rotation: until fresh live stories land on top, the
+   big top card rotates by Dhaka date + hour, so entering the page never
+   greets the reader with the same baked story all day while the live
+   fetch is still running (or if it fails). Once fresh stories are
+   inserted, the hero is simply the freshest one (visible[0]). */
+var heroSeed=null, freshMainOnTop=false, freshFunnyOnTop=false;
+function heroIndex(list,freshOnTop){
+  if(freshOnTop||list.length<2)return 0;
+  if(heroSeed===null){
+    var t=dhakaNow(),key=t.year+"-"+(t.month+1)+"-"+t.day+"-"+t.hour,h=0,i;
+    for(i=0;i<key.length;i++)h=((h<<5)-h+key.charCodeAt(i))|0;
+    heroSeed=Math.abs(h);
+  }
+  /* Skip index 0: that baked story already had its turn on top. */
+  return 1+(heroSeed%(list.length-1));
+}
 /* Feed preview: the first sentences, enough lines for the reader to grasp
    what the story is about — not a one-line teaser, not the whole story.
    Sentence-aware so it never stops mid-thought. */
@@ -356,19 +372,24 @@ function renderHome(){
   var funnyList=STORIES.filter(function(s){return s.category==="মজার খবর"});
   if(filter==="মজার খবর"){
     if(!funnyList.length){el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">মজার খবর এখনো আসেনি — উপর থেকে টেনে আপডেট করো।</p>';return}
+    var fHero=heroIndex(funnyList,freshFunnyOnTop);
+    var fRest=funnyList.filter(function(s,i){return i!==fHero});
     el.innerHTML='<h2 class="sec funny-sec font-display">☺ মজার খবর</h2>'
       +'<p class="meta">হাসির সত্যি খবর — প্রতিটির সঙ্গে আসল সূত্রের লিংক। উপর থেকে টানলেই নতুন মজার খবর আসবে।</p>'
-      +card(funnyList[0],true,0)
-      +(funnyList.length>1?'<div class="dayhead"><h2 class="font-display">আরও মজার খবর</h2><div class="gold-rule"></div><span>'+bn(funnyList.length-1)+'টি খবর</span></div>'
-        +'<div class="grid">'+funnyList.slice(1).map(function(s,i){return card(s,false,i)}).join("")+'</div>':"");
+      +card(funnyList[fHero],true,0)
+      +(fRest.length?'<div class="dayhead"><h2 class="font-display">আরও মজার খবর</h2><div class="gold-rule"></div><span>'+bn(fRest.length)+'টি খবর</span></div>'
+        +'<div class="grid">'+fRest.map(function(s,i){return card(s,false,i)}).join("")+'</div>':"");
     return;
   }
   var visible=STORIES.filter(function(s){return s.category!=="মজার খবর"&&(filter==="সব"||s.category===filter)});
   if(!visible.length){el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">এই বিষয়ে এখনো কোনো ঘটনা আসেনি।</p>';return}
   var html="";
   if(filter==="সব"){
-    html+='<h2 class="sec font-display">✦ সবচেয়ে নতুন ঘটনা</h2>'+card(visible[0],true,0);
-    visible=visible.slice(1);
+    /* Fresh live stories sit at the front newest-first, so visible[0] is
+       the hero; before they land, the baked hero rotates by date+hour. */
+    var hero=heroIndex(visible,freshMainOnTop);
+    html+='<h2 class="sec font-display">✦ সবচেয়ে নতুন ঘটনা</h2>'+card(visible[hero],true,0);
+    visible=visible.filter(function(s,i){return i!==hero});
   }
   html+='<div class="dayhead"><h2 class="font-display">আজকের আরও ঘটনা</h2><div class="gold-rule"></div><span>'+bn(visible.length)+'টি ঘটনা</span></div>';
   html+='<div class="grid">'+visible.map(function(s,i){return card(s,false,i)}).join("")+'</div>';
@@ -619,8 +640,9 @@ setBanner();
    Weird News, plus strictly filtered light items from Smithsonian Smart
    News and Hindustan Times Trending. A republished edition of
    this page is merged too. Liked posts, settings and the offline red
-   theme stay untouched. Also checks on load, every 15 minutes, and when
-   the connection comes back. */
+   theme stay untouched. Also checks immediately on entering the page
+   (announced with the collecting pill + a count toast), every 15
+   minutes, and when the connection comes back. */
 var updating=false, checkedOnce=false, pull=0, toastTimer=null, suppressClick=false;
 var extWindow=0; /* rotating window over the extended big-source feeds */
 var lastCheckAt=0, failRetries=0, retryTimer=null, manualWanted=false;
@@ -1037,6 +1059,11 @@ function markUpdateFailed(){
 }
 function insertStories(fresh,at){
   if(!fresh.length)return 0;
+  /* Fresh stories now lead the list: the hero becomes the freshest one
+     and the baked date+hour rotation stops for that section. */
+  fresh.forEach(function(s){
+    if(s.category==="মজার খবর")freshFunnyOnTop=true;else freshMainOnTop=true;
+  });
   STORIES=STORIES.slice(0,at).concat(fresh,STORIES.slice(at));
   updateHeaderDate();
   renderFilters();renderHome();
@@ -1077,7 +1104,7 @@ function scheduleRetry(){
     if(!document.hidden&&navigator.onLine)checkForUpdate(false,true);
   },failRetries===1?25000:60000);
 }
-function checkForUpdate(manual,force){
+function checkForUpdate(manual,force,announce){
   if(updating){
     /* A pull during an automatic check still gets its feedback. */
     if(manual){manualWanted=true;setCollecting(true)}
@@ -1093,7 +1120,10 @@ function checkForUpdate(manual,force){
   if(!manual&&!force&&checkedOnce&&Date.now()-lastCheckAt<60000)return;
   updating=true;checkedOnce=true;lastCheckAt=Date.now();
   var startedAt=Date.now();
-  if(manual)setCollecting(true);
+  /* announce (page load): show the small collecting pill over the baked
+     content without blocking it, and toast the count when new stories
+     arrive — but never yank the scroll or toast a failure on entry. */
+  if(manual||announce)setCollecting(true);
   var have={};
   STORIES.forEach(function(s){have[normUrl(s.sourceUrl)]=1});
   var mainCap=dataSaver?3:7, funnyCap=dataSaver?2:5;
@@ -1230,7 +1260,7 @@ function checkForUpdate(manual,force){
     return run.feedback.then(function(st){
       if(totalAdded(st)>0)toastAdded(st);
       else if(picked.length>0&&feedsOk>0){
-        if(feedbackWanted)showToast("নতুন ঘটনা পেয়েছি, বাংলায় আনা হচ্ছে…");
+        if(feedbackWanted||announce)showToast("নতুন ঘটনা পেয়েছি, বাংলায় আনা হচ্ছে…");
       }
       /* If nothing was picked, run.done has already given the final word. */
     });
@@ -1347,16 +1377,21 @@ document.addEventListener("click",function(e){
   if(suppressClick){suppressClick=false;e.preventDefault();e.stopPropagation()}
 },true);
 var pageLoadedAt=Date.now();
-setTimeout(function(){if(!document.hidden&&!checkedOnce&&!dataSaver)checkForUpdate(false)},6000);
 setInterval(function(){
   updateHeaderDate();
   if(!document.hidden&&Date.now()-Math.max(lastCheckAt,pageLoadedAt)>=(dataSaver?60:15)*60*1000)checkForUpdate(false);
 },60*1000);
-window.addEventListener("online",function(){if(!dataSaver)setTimeout(function(){checkForUpdate(false,true)},900)});
+window.addEventListener("online",function(){setTimeout(function(){checkForUpdate(false,true,true)},900)});
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&navigator.onLine&&(!checkedOnce&&!dataSaver||Date.now()-Math.max(lastCheckAt,pageLoadedAt)>(dataSaver?60:15)*60*1000))checkForUpdate(false);
+  if(!document.hidden&&navigator.onLine&&(!checkedOnce||Date.now()-Math.max(lastCheckAt,pageLoadedAt)>(dataSaver?60:15)*60*1000))checkForUpdate(false,false,true);
 });
 updateHeaderDate();renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
+/* Entering the page fetches fresh stories at once — the same live check
+   as a pull-refresh, with the collecting pill showing over the baked
+   content (never blocking it) and a toast counting what arrived, newest
+   on top. Data saver still fetches, just the light feed set and smaller
+   caps, so the top story is fresh on every visit either way. */
+checkForUpdate(false,false,true);
 </script>
 <script>
 /* Entry animation, tuned for a steady 60fps on mid-range phones:
