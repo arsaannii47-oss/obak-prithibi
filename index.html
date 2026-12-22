@@ -46,7 +46,7 @@ try{if(window.localStorage&&localStorage.getItem("obak-prithibi-intro-seen")==="
 try{if(window.sessionStorage&&sessionStorage.getItem("obak-prithibi-intro-seen")==="1")document.documentElement.className+=" intro-seen"}catch(e2){}}
 </script>
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 :root{--bg:#0b0e1a;--dim:#c3b28c;--ease:cubic-bezier(.22,1,.36,1)}
 body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;color:#f7ecd2;background:radial-gradient(1100px 600px at 85% -10%,rgba(212,175,55,.16),transparent 60%),radial-gradient(900px 700px at -15% 30%,rgba(38,64,140,.35),transparent 60%),var(--bg);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;transition:background .6s var(--ease)}
 body.offline{--bg:#1c0505;--dim:#e8a49c;background:radial-gradient(1100px 600px at 85% -10%,rgba(239,68,68,.22),transparent 60%),radial-gradient(900px 700px at -15% 30%,rgba(127,29,29,.45),transparent 60%),#1c0505}
@@ -164,8 +164,9 @@ body.saver article.card{transition:none}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 svg.ic{width:17px;height:17px;flex-shrink:0}
-#pull-ind{position:fixed;top:.75rem;left:50%;z-index:55;display:flex;align-items:center;gap:.5rem;border-radius:999px;padding:.55rem 1rem;font-weight:600;font-size:.92rem;color:#f9e29c;opacity:0;pointer-events:none;transform:translate(-50%,-12px);transition:opacity .35s var(--ease)}
+#pull-ind{position:fixed;top:.75rem;left:50%;z-index:55;display:flex;align-items:center;gap:.5rem;border-radius:999px;padding:.55rem 1rem;font-weight:600;font-size:.92rem;color:#f9e29c;opacity:0;pointer-events:none;transform:translate(-50%,-12px) scale(.88);transition:opacity .35s var(--ease),background-color .3s var(--ease),color .3s var(--ease);will-change:transform,opacity}
 #pull-ind.show{opacity:1}
+#pull-ind.ready{background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;border-color:rgba(255,243,196,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 28px rgba(212,175,55,.55)}
 #pull-ind svg{width:18px;height:18px;flex-shrink:0}
 #pull-ind.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -660,7 +661,8 @@ var updating=false, checkedOnce=false, pull=0, toastTimer=null, suppressClick=fa
 var extWindow=0; /* rotating window over the extended big-source feeds */
 var lastCheckAt=0, failRetries=0, retryTimer=null, manualWanted=false;
 var inFlight={}; /* links being translated right now: never picked twice */
-var PULL_THRESHOLD=72;
+var PULL_TRIGGER=50; /* finger travel in px that arms a refresh on release */
+var PULL_THRESHOLD=55; /* visual pull value at that travel (50 x 1.1) */
 var pullInd=document.getElementById("pull-ind"), pullTxt=document.getElementById("pull-txt");
 var pullIcon=pullInd.querySelector("svg"), mainEl=document.querySelector("main");
 var FEEDS=[
@@ -703,17 +705,20 @@ function setPull(v){
   pull=v;
   mainEl.style.transition=v===0?"transform .55s cubic-bezier(.22,1,.36,1)":"none";
   mainEl.style.willChange=v>0?"transform":"";
-  mainEl.style.transform=v>0?"translateY("+(v*0.35)+"px)":"";
+  mainEl.style.transform=v>0?"translateY("+(v*0.45)+"px)":"";
   if(updating)return;
-  pullInd.classList.toggle("show",v>6);
-  pullInd.style.transform="translate(-50%,"+Math.min(v*0.5,44)+"px)";
-  pullIcon.style.transform="rotate("+(v*2.4)+"deg)";
+  var progress=Math.min(v/PULL_THRESHOLD,1);
+  pullInd.classList.toggle("show",v>4);
+  pullInd.classList.toggle("ready",v>=PULL_THRESHOLD);
+  pullInd.style.transform="translate(-50%,"+Math.min(v*0.55,46)+"px) scale("+(0.88+0.24*progress)+")";
+  pullIcon.style.transform="rotate("+(v*3.2)+"deg)";
   pullTxt.textContent=v>=PULL_THRESHOLD?"ছেড়ে দিলেই আপডেট হবে":"আপডেট করতে আরও টানো";
 }
 function setCollecting(on){
   pullInd.classList.toggle("spin",on);
   pullInd.classList.toggle("show",on);
-  if(on){pullInd.style.transform="translate(-50%,0)";pullIcon.style.transform="";pullTxt.textContent="নতুন ঘটনা আনা হচ্ছে…"}
+  pullInd.classList.remove("ready");
+  if(on){pullInd.style.transform="translate(-50%,0) scale(1.08)";pullIcon.style.transform="";pullTxt.textContent="নতুন ঘটনা আনা হচ্ছে…"}
 }
 function fetchT(url,ms,opts){
   opts=opts||{};
@@ -1239,51 +1244,106 @@ function checkForUpdate(manual,force){
   }).then(function(){updating=false;setCollecting(false);setPull(0)});
 }
 /* Pull-to-refresh arms ONLY from rest at the very top: the gesture must start
-   with scrollTop exactly 0 and pull deliberately down past the threshold.
-   Starting mid-page, momentum-scrolling into the top, small touches, or
-   scrolling away mid-gesture can never trigger a refresh. */
-var pullStartY=null,pullDy=0;
-function scrollTopNow(){return window.scrollY||document.documentElement.scrollTop||0}
+   at scrollTop ~0 (1px tolerance for fractional scroll positions) and pull
+   down about 50px — a short, easy pull. Starting mid-page, momentum-
+   scrolling into the top, small touches, sideways swipes, a second finger,
+   or scrolling away mid-gesture can never trigger a refresh. The pull may
+   start anywhere except the bottom bar and text fields; a deliberate pull
+   suppresses the click it would otherwise land on a card button or link.
+   Pointer events drive the gesture where available (Android Chrome/Brave);
+   touch events are the fallback, and touchmove always runs non-passive so
+   preventDefault can stop the browser's own pull-to-refresh/scroll takeover
+   while an armed pull is moving down. Normal scrolling is never blocked:
+   preventDefault happens only for an armed, downward pull at the top. */
+var pullStartY=null,pullStartX=0,pullDy=0,pullPointerId=null,pullBuzzed=false;
+function scrollTopNow(){
+  return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,
+    document.body?document.body.scrollTop||0:0);
+}
+function atPageTop(){return scrollTopNow()<=1}
+function resetPull(){pullStartY=null;pullDy=0;pullPointerId=null;pullBuzzed=false}
 function cancelPull(){
-  pullStartY=null;pullDy=0;
+  resetPull();
   if(!updating)setPull(0);
 }
-function pullBegin(y,target){
-  pullStartY=null;pullDy=0;
+function pullBegin(x,y,target,pointerId){
+  if(pullStartY!==null)return;
   if(updating||document.body.classList.contains("intro-lock"))return;
-  if(scrollTopNow()!==0)return;
-  if(target&&target.closest&&target.closest("a,button,input,textarea,select"))return;
-  pullStartY=y;
+  if(!atPageTop())return;
+  if(target&&target.closest&&target.closest("nav.bottom,#intro,input,textarea,select"))return;
+  pullStartX=x;pullStartY=y;pullDy=0;pullPointerId=pointerId;pullBuzzed=false;
 }
-function pullMove(y){
-  if(pullStartY===null)return;
-  if(scrollTopNow()>0){cancelPull();return}
+function pullMove(x,y){
+  if(pullStartY===null)return false;
+  if(!atPageTop()){cancelPull();return false}
+  var dx=x-pullStartX;
   pullDy=y-pullStartY;
-  setPull(pullDy>0?Math.min(pullDy*0.6,130):0);
+  if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(pullDy)){cancelPull();return false}
+  setPull(pullDy>0?Math.min(pullDy*1.1,96):0);
+  if(pull>=PULL_THRESHOLD&&!pullBuzzed){
+    pullBuzzed=true;
+    try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+  }
+  return pullDy>6;
 }
-function endPull(){
-  var should=pullStartY!==null&&pullDy>=120&&pull>=PULL_THRESHOLD&&scrollTopNow()<=0&&!updating;
-  pullStartY=null;pullDy=0;
-  if(should){suppressClick=true;checkForUpdate(true)}
+function endPull(y){
+  if(pullStartY===null)return;
+  if(typeof y==="number")pullDy=y-pullStartY;
+  var should=pullDy>=PULL_TRIGGER&&atPageTop()&&!updating;
+  var moved=pullDy>12;
+  resetPull();
+  if(moved)suppressClick=true;
+  if(should)checkForUpdate(true);
   if(!updating)setPull(0);
+}
+var usePointer=!!window.PointerEvent;
+if(usePointer){
+  document.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    if(pullStartY!==null){cancelPull();return} /* second finger */
+    pullBegin(e.clientX,e.clientY,e.target,e.pointerId);
+  },{passive:true});
+  document.addEventListener("pointermove",function(e){
+    if(pullStartY!==null&&e.pointerId===pullPointerId)pullMove(e.clientX,e.clientY);
+  },{passive:true});
+  document.addEventListener("pointerup",function(e){
+    if(pullStartY!==null&&e.pointerId===pullPointerId)endPull(e.clientY);
+  },{passive:true});
+  /* If the browser still claims the gesture, a pull already past the
+     trigger counts as released; a short one just cancels. */
+  document.addEventListener("pointercancel",function(e){
+    if(pullStartY!==null&&e.pointerId===pullPointerId)endPull(null);
+  },{passive:true});
 }
 document.addEventListener("touchstart",function(e){
+  if(usePointer)return;
   if(e.touches.length!==1){cancelPull();return}
-  pullBegin(e.touches[0].clientY,e.target);
+  pullBegin(e.touches[0].clientX,e.touches[0].clientY,e.target,null);
 },{passive:true});
 document.addEventListener("touchmove",function(e){
-  if(e.touches.length!==1){cancelPull();return}
-  pullMove(e.touches[0].clientY);
+  if(e.touches.length!==1){if(!usePointer)cancelPull();return}
+  if(usePointer){
+    /* Pointer events drive the pull; this only keeps the browser from
+       taking the gesture over while it moves down from the top. */
+    if(pullStartY!==null&&e.touches[0].clientY-pullStartY>6&&e.cancelable)e.preventDefault();
+    return;
+  }
+  if(pullMove(e.touches[0].clientX,e.touches[0].clientY)&&e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener("touchend",function(e){
+  if(usePointer)return;
+  endPull(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0].clientY:null);
 },{passive:true});
-document.addEventListener("touchend",endPull,{passive:true});
-document.addEventListener("touchcancel",cancelPull,{passive:true});
-document.addEventListener("mousedown",function(e){if(e.button===0)pullBegin(e.clientY,e.target)});
-document.addEventListener("mousemove",function(e){if(e.buttons&1)pullMove(e.clientY)});
-document.addEventListener("mouseup",endPull);
-document.addEventListener("mouseleave",cancelPull);
+document.addEventListener("touchcancel",function(){if(!usePointer)endPull(null)},{passive:true});
+if(!usePointer){
+  document.addEventListener("mousedown",function(e){if(e.button===0)pullBegin(e.clientX,e.clientY,e.target,null)});
+  document.addEventListener("mousemove",function(e){if(e.buttons&1)pullMove(e.clientX,e.clientY)});
+  document.addEventListener("mouseup",function(e){endPull(e.clientY)});
+  document.addEventListener("mouseleave",cancelPull);
+}
 window.addEventListener("blur",cancelPull);
 window.addEventListener("scroll",function(){
-  if(pullStartY!==null&&scrollTopNow()>0)cancelPull();
+  if(pullStartY!==null&&!atPageTop())cancelPull();
 },{passive:true});
 document.addEventListener("click",function(e){
   if(suppressClick){suppressClick=false;e.preventDefault();e.stopPropagation()}
