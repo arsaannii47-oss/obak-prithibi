@@ -261,8 +261,8 @@ html.intro-seen #intro{display:none!important}
       <p class="kicker">✦ অবাক করা সত্যি ঘটনার সংগ্রহ</p>
       <h1 class="font-display gold-text">অবাক পৃথিবী</h1>
       <p class="lead">পৃথিবীজুড়ে ঘটে যাওয়া অদ্ভুত কিন্তু সত্যি ঘটনা — মজা, শিক্ষা আর বিনোদন একসাথে। প্রতিটি ঘটনার সঙ্গে আছে আসল সূত্রের লিংক, নিজে যাচাই করে নিতে পারবে। আর আলাদা ‘মজার খবর’ ফিডে আছে হাসির সত্যি খবর!</p>
-      <p class="meta" id="meta-count">সোমবার, ২১ ডিসেম্বর ২০২৬ · মোট ৬৭টি ঘটনা</p>
-      <p class="meta" id="meta-updated">সর্বশেষ হালনাগাদ: ২১ ডিসেম্বর, রাত ২:২৪</p>
+      <p class="meta" id="meta-count"></p>
+      <p class="meta" id="meta-updated">সর্বশেষ হালনাগাদ: আনা হচ্ছে…</p>
     </div>
   </header>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
@@ -1033,17 +1033,48 @@ function fetchEdition(){
       return JSON.parse(m[1]).filter(function(s){return s&&s.titleBn&&s.sourceUrl});
     }).catch(function(){return []});
 }
+/* Header date and last-updated time are always computed live in
+   Asia/Dhaka time — never baked into the HTML, so they cannot go stale. */
+var MONTHS_BN=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var DAYS_BN={Sun:"রবিবার",Mon:"সোমবার",Tue:"মঙ্গলবার",Wed:"বুধবার",Thu:"বৃহস্পতিবার",Fri:"শুক্রবার",Sat:"শনিবার"};
+function dhakaNow(){
+  try{
+    var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",weekday:"short",
+      day:"numeric",month:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",
+      hourCycle:"h23"}).formatToParts(new Date()),o={};
+    parts.forEach(function(p){o[p.type]=p.value});
+    return {weekday:DAYS_BN[o.weekday],day:+o.day,month:+o.month-1,year:+o.year,
+      hour:(+o.hour)%24,minute:+o.minute};
+  }catch(e){
+    var d=new Date(),days=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+    return {weekday:days[d.getDay()],day:d.getDate(),month:d.getMonth(),year:d.getFullYear(),
+      hour:d.getHours(),minute:d.getMinutes()};
+  }
+}
+function updateHeaderDate(){
+  var t=dhakaNow();
+  document.getElementById("meta-count").textContent=t.weekday+", "+bn(t.day)+" "+
+    MONTHS_BN[t.month]+" "+bn(t.year)+" · মোট "+bn(STORIES.length)+"টি ঘটনা";
+}
 function nowBn(){
-  var months=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
-  var d=new Date(),h=d.getHours(),part=h<4?"রাত":h<12?"সকাল":h<16?"দুপুর":h<19?"বিকেল":"রাত";
-  var h12=h%12||12,min=("0"+d.getMinutes()).slice(-2);
-  return "সর্বশেষ হালনাগাদ: "+bn(d.getDate())+" "+months[d.getMonth()]+", "+part+" "+bn(h12)+":"+bn(min);
+  var t=dhakaNow(),h=t.hour,part=h<4?"রাত":h<12?"সকাল":h<16?"দুপুর":h<19?"বিকেল":"রাত";
+  var h12=h%12||12,min=("0"+t.minute).slice(-2);
+  return "সর্বশেষ হালনাগাদ: "+bn(t.day)+" "+MONTHS_BN[t.month]+", "+part+" "+bn(h12)+":"+bn(min);
+}
+var hasUpdated=false;
+function markUpdated(){
+  hasUpdated=true;
+  updateHeaderDate();
+  document.getElementById("meta-updated").textContent=nowBn();
+}
+function markUpdateFailed(){
+  updateHeaderDate();
+  if(!hasUpdated)document.getElementById("meta-updated").textContent="সর্বশেষ হালনাগাদ: এখনো হয়নি";
 }
 function insertStories(fresh,at){
   if(!fresh.length)return 0;
   STORIES=STORIES.slice(0,at).concat(fresh,STORIES.slice(at));
-  var mc=document.getElementById("meta-count");
-  mc.textContent=mc.textContent.replace(/মোট [০-৯]+টি/,"মোট "+bn(STORIES.length)+"টি");
+  updateHeaderDate();
   renderFilters();renderHome();
   if(view==="search")renderSearch();
   if(view==="liked")renderLiked();else renderBottom();
@@ -1089,6 +1120,7 @@ function checkForUpdate(manual,force){
     return;
   }
   if(!navigator.onLine){
+    markUpdateFailed();
     if(manual)showToast("ইন্টারনেট নেই — আগের লোড করা ঘটনাগুলোই থাকল");
     return;
   }
@@ -1122,7 +1154,7 @@ function checkForUpdate(manual,force){
   }
   var feedResults=activeFeeds.map(function(){return {ok:false,items:[]}});
   var feedJobs=activeFeeds.map(function(feed,i){
-    return fetchFeed(feed).then(function(items){feedResults[i]={ok:true,items:items}},
+    return fetchFeed(feed).then(function(items){feedResults[i]={ok:true,items:items};markUpdated()},
       function(){feedResults[i]={ok:false,items:[]}});
   });
   var edition=[];
@@ -1198,7 +1230,7 @@ function checkForUpdate(manual,force){
     var feedbackWanted=manual||manualWanted;manualWanted=false;
     var editionAdded=prependStories(editionNew);
     var editionFunny=editionNew.filter(function(x){return x.category==="মজার খবর"}).length;
-    if(feedsOk>0||editionAdded>0)document.getElementById("meta-updated").textContent=nowBn();
+    if(feedsOk>0||editionAdded>0)markUpdated();
     var toasted=0,scrolled=false;
     function totalAdded(st){return editionAdded+st.added}
     function totalFunny(st){return editionFunny+st.addedFunny}
@@ -1206,7 +1238,7 @@ function checkForUpdate(manual,force){
       var total=totalAdded(st);
       if(total<=toasted)return;
       toasted=total;failRetries=0;clearTimeout(retryTimer);
-      document.getElementById("meta-updated").textContent=nowBn();
+      markUpdated();
       showToast("নতুন "+bn(total)+"টি ঘটনা এসেছে"+(totalFunny(st)?" (মজার খবর "+bn(totalFunny(st))+"টি)":""));
       if(feedbackWanted&&!scrolled&&view==="home"){
         scrolled=true;
@@ -1220,6 +1252,7 @@ function checkForUpdate(manual,force){
     run.done.then(function(st){
       if(totalAdded(st)>0){toastAdded(st);return}
       if(feedsOk===0){
+        markUpdateFailed();
         if(feedbackWanted)showToast("নতুন ঘটনা আনা যায়নি — আগের ঘটনাগুলোই থাকল, একটু পরে আবার চেষ্টা হবে");
         scheduleRetry();
       }else if(picked.length>0){
@@ -1238,6 +1271,7 @@ function checkForUpdate(manual,force){
       /* If nothing was picked, run.done has already given the final word. */
     });
   }).catch(function(){
+    markUpdateFailed();
     var feedback=manual||manualWanted;manualWanted=false;
     if(feedback)showToast("নতুন ঘটনা আনা যায়নি — আগের ঘটনাগুলোই থাকল, একটু পরে আবার চেষ্টা হবে");
     scheduleRetry();
@@ -1351,13 +1385,14 @@ document.addEventListener("click",function(e){
 var pageLoadedAt=Date.now();
 setTimeout(function(){if(!document.hidden&&!checkedOnce&&!dataSaver)checkForUpdate(false)},6000);
 setInterval(function(){
+  updateHeaderDate();
   if(!document.hidden&&Date.now()-Math.max(lastCheckAt,pageLoadedAt)>=(dataSaver?60:15)*60*1000)checkForUpdate(false);
 },60*1000);
 window.addEventListener("online",function(){if(!dataSaver)setTimeout(function(){checkForUpdate(false,true)},900)});
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&navigator.onLine&&(!checkedOnce&&!dataSaver||Date.now()-Math.max(lastCheckAt,pageLoadedAt)>(dataSaver?60:15)*60*1000))checkForUpdate(false);
 });
-renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
+updateHeaderDate();renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
 </script>
 <script>
 /* Entry animation, tuned for a steady 60fps on mid-range phones:
