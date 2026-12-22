@@ -266,7 +266,7 @@ html.intro-seen #intro{display:none!important}
   </header>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
   <div id="home-list"></div>
-  <footer><div class="gold-rule"></div><p>প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p></footer>
+  <footer><div class="gold-rule"></div><p>প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p>নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা ও ওয়্যার্ড থেকে।</p></footer>
 </section>
 
 <section id="view-search" class="view" aria-label="খোঁজ">
@@ -642,8 +642,13 @@ window.addEventListener("online",function(){setBanner();wasOffline=false});
 setBanner();
 /* Pull down from the top to update for real: fetch fresh stories in the
    browser from reputable live science feeds (BBC, NASA, ScienceDaily,
-   Phys.org, Smithsonian, NPR) through a CORS-friendly feed reader, keep
-   only amazing/fun/educational items, translate them to Bangla, and merge
+   Phys.org, Smithsonian, NPR, plus Live Science, Space.com, New
+   Scientist, The Guardian, Popular Science, EarthSky, ScienceAlert, MIT
+   News, ESA, Quanta, Ars Technica and Wired — each verified live through
+   the rss2json route; National Geographic, IFLScience, Scientific
+   American and Discover returned no items there, so they are not wired
+   in) through a CORS-friendly feed reader, keep only amazing/fun/
+   educational items (wow score 7+), translate them to Bangla, and merge
    them newest-first on top without duplicates. A separate funny-news
    feed (মজার খবর) rides the same refresh: UPI Odd News and HuffPost
    Weird News, plus strictly filtered light items from Smithsonian Smart
@@ -652,6 +657,7 @@ setBanner();
    theme stay untouched. Also checks on load, every 15 minutes, and when
    the connection comes back. */
 var updating=false, checkedOnce=false, pull=0, toastTimer=null, suppressClick=false;
+var extWindow=0; /* rotating window over the extended big-source feeds */
 var lastCheckAt=0, failRetries=0, retryTimer=null, manualWanted=false;
 var inFlight={}; /* links being translated right now: never picked twice */
 var PULL_THRESHOLD=72;
@@ -664,6 +670,24 @@ var FEEDS=[
  {name:"ফিজ.অর্গ",url:"https://phys.org/rss-feed/science-news/"},
  {name:"স্মিথসোনিয়ান ম্যাগাজিন",url:"https://www.smithsonianmag.com/rss/science-nature/"},
  {name:"এনপিআর",url:"https://feeds.npr.org/1007/rss.xml"},
+ /* Extended big sources, all verified live via rss2json on 2026-12-22.
+    freq:1 = publishes every few minutes, checked on every refresh.
+    The rest rotate two at a time (see checkForUpdate) so the parallel
+    burst stays inside the ~5s budget and rss2json rate limits, while
+    every source is re-checked across successive refreshes.
+    light: rss2json first, proxy only on outright failure (no hedge). */
+ {name:"লাইভ সায়েন্স",url:"https://www.livescience.com/feeds/all",ext:1,light:1,freq:1},
+ {name:"স্পেস.কম",url:"https://www.space.com/feeds/all",ext:1,light:1,freq:1},
+ {name:"নিউ সায়েন্টিস্ট",url:"https://www.newscientist.com/section/news/feed/",ext:1,light:1,freq:1},
+ {name:"দ্য গার্ডিয়ান",url:"https://www.theguardian.com/science/rss",ext:1,light:1,freq:1},
+ {name:"সায়েন্সঅ্যালার্ট",url:"https://www.sciencealert.com/feed",ext:1,light:1,freq:1},
+ {name:"ইএসএ",url:"https://www.esa.int/rssfeed/TopNews",ext:1,light:1},
+ {name:"পপুলার সায়েন্স",url:"https://www.popsci.com/feed/",ext:1,light:1,freq:1},
+ {name:"আর্থস্কাই",url:"https://earthsky.org/feed/",ext:1,light:1,freq:1},
+ {name:"এমআইটি নিউজ",url:"https://news.mit.edu/rss/feed",ext:1,light:1},
+ {name:"কোয়ান্টা ম্যাগাজিন",url:"https://www.quantamagazine.org/feed/",ext:1,light:1},
+ {name:"আর্স টেকনিকা",url:"https://feeds.arstechnica.com/arstechnica/science",ext:1,light:1},
+ {name:"ওয়্যার্ড",url:"https://www.wired.com/feed/category/science/latest/rss",ext:1,light:1},
  {name:"ইউপিআই",url:"https://rss.upi.com/news/odd_news.rss",funny:1,saver:1},
  {name:"হাফপোস্ট",url:"https://www.huffpost.com/section/weird-news/feed",funny:1},
  {name:"স্মিথসোনিয়ান ম্যাগাজিন",url:"https://www.smithsonianmag.com/rss/smart-news/",funny:1,strict:1},
@@ -716,7 +740,7 @@ function cleanText(html,title){
 }
 function normUrl(u){return String(u||"").split("#")[0].split("?")[0].replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/amp$/,"").replace(/\/+$/,"").toLowerCase()}
 function hashId(u){var h=0,i;for(i=0;i<u.length;i++)h=((h<<5)-h+u.charCodeAt(i))|0;return "live-"+Math.abs(h)}
-var EXCLUDE=/\b(killed|killing|murder|shooting|terror|attack|war|election|president|trump|minister|parliament|senate|congress|court|lawsuit|stock|shares|merger|merging|dies|died|death toll|funeral|drought|flood|wildfire|hurricane|evacuat\w*|meeting|conference|webinar|register|gift guide|discount|on sale|podcast|programme|episode)\b|how to watch|live updates|inside science|bbc sounds|weather forecast|best books|warmest|hottest year|heatwave|met office|\bban\b|government|ministers?|policy|\bFDA\b|approv\w+|clinical trial|vaccine/i;
+var EXCLUDE=/\b(killed|killing|murder|shooting|terror|attack|war|election|president|trump|minister|parliament|senate|congress|court|lawsuit|stock|shares|merger|merging|dies|died|death toll|funeral|drought|flood|wildfire|hurricane|evacuat\w*|meeting|conference|webinar|register|gift guide|discount|on sale|podcast|programme|episode|deals?|coupon|livestream|quiz|crossword|horoscope)\b|how to watch|watch live|live stream|live updates|inside science|bbc sounds|weather forecast|best books|warmest|hottest year|heatwave|met office|\bban\b|government|ministers?|policy|\bFDA\b|approv\w+|clinical trial|vaccine|% off|amazon|buying guide|photo of the day|on this day/i;
 var AMAZING=[[/discover\w*/i,3],[/secret/i,3],[/myster\w+/i,3],[/strange|bizarre|weird/i,3],[/fossil/i,3],[/dinosaur/i,3],[/glowing|glow/i,3],[/curse|witch|ghost/i,3],[/treasure/i,3],[/ancient/i,2],[/extinct/i,2],[/rare/i,2],[/hidden/i,2],[/lost/i,2],[/first/i,2],[/largest|biggest|smallest|oldest|fastest|longest|deepest|tallest/i,2],[/record/i,2],[/surpris\w+/i,2],[/unexpected/i,2],[/giant/i,2],[/manuscript/i,2],[/galaxy|nebula|black hole/i,2],[/explod\w+/i,2],[/debunk\w+/i,2],[/unsolved/i,2],[/robot/i,2],[/planet|moon|mars|asteroid|comet|telescope|star|cosmic|universe/i,1],[/animal|bird|fish|frog|bee|whale|snail|octopus|spider|shark|elephant|penguin|reindeer|egret|species|wildlife/i,1],[/brain|ocean|deep sea|rainforest|volcano/i,1],[/artificial intelligence|\bAI\b/i,1],[/tiny/i,1],[/never/i,1],[/found/i,1],[/\?/,1]];
 function amazingScore(title,desc,bonus){
   var text=title+" "+desc,score=bonus||0;
@@ -796,11 +820,14 @@ function fetchFeed(feed){
   ];
   if(feed.direct)attempts.push(function(){return feedFromXml(feed.url,feed,4000)});
   attempts.push(function(){return feedFromXml("https://corsproxy.link/?url="+encodeURIComponent(feed.url),feed,4000)});
-  attempts.push(function(){return feedFromXml("https://api.allorigins.win/raw?url="+encodeURIComponent(feed.url),feed,3500)});
+  if(!feed.light)attempts.push(function(){return feedFromXml("https://api.allorigins.win/raw?url="+encodeURIComponent(feed.url),feed,3500)});
   /* Fallbacks start on failure — or, if a route is merely slow, after a
      1.2s hedge, so one hanging endpoint cannot eat the 5s budget.
-     First success wins. (NASA's payload is large, so it is not hedged.) */
-  return hedged(attempts,feed.direct?0:1200);
+     First success wins. (NASA's payload is large, so it is not hedged;
+     extended feeds are not hedged either — with a dozen of them, hedged
+     proxies would multiply the parallel burst and invite rate limits.
+     Their proxy fallback still runs if rss2json fails outright.) */
+  return hedged(attempts,(feed.direct||feed.light)?0:1200);
 }
 function banglaRatio(t){
   var letters=(t.match(/[A-Za-z\u0980-\u09FF]/g)||[]).length;
@@ -1069,7 +1096,25 @@ function checkForUpdate(manual,force){
   var have={};
   STORIES.forEach(function(s){have[normUrl(s.sourceUrl)]=1});
   var mainCap=dataSaver?3:7, funnyCap=dataSaver?2:5;
-  var activeFeeds=dataSaver?FEEDS.filter(function(f){return f.saver}):FEEDS;
+  /* Every refresh checks the core feeds plus the high-frequency science
+     sites that publish every few minutes (Phys.org and ScienceDaily in
+     the core; Live Science, ScienceAlert, Space.com, New Scientist,
+     Popular Science, EarthSky and Guardian Science flagged freq).
+     The slower extended sources (ESA, MIT News, Quanta, Ars Technica,
+     Wired) rotate two at a time, so the parallel burst stays inside
+     the ~5s budget and rss2json's rate limit while successive pulls
+     (and the 15-minute auto-check) still cycle through all of them.
+     IFLScience is not wired in: rss2json rejects its feed URLs and
+     direct/proxy routes return 403/HTML (verified 2026-12-22). */
+  var activeFeeds;
+  if(dataSaver)activeFeeds=FEEDS.filter(function(f){return f.saver});
+  else{
+    var slowFeeds=FEEDS.filter(function(f){return f.ext&&!f.freq}),extPick={},k;
+    for(k=0;k<Math.min(2,slowFeeds.length);k++)
+      extPick[slowFeeds[(extWindow+k)%slowFeeds.length].url]=1;
+    extWindow=(extWindow+2)%Math.max(1,slowFeeds.length);
+    activeFeeds=FEEDS.filter(function(f){return !f.ext||f.freq||extPick[f.url]});
+  }
   var feedResults=activeFeeds.map(function(){return {ok:false,items:[]}});
   var feedJobs=activeFeeds.map(function(feed,i){
     return fetchFeed(feed).then(function(items){feedResults[i]={ok:true,items:items}},
@@ -1078,9 +1123,9 @@ function checkForUpdate(manual,force){
   var edition=[];
   /* Data saver skips re-downloading this whole page for the edition merge. */
   var editionJob=dataSaver?Promise.resolve():fetchEdition().then(function(e){edition=e},function(){});
-  /* Fastest answers win: proceed with whichever feeds replied within 3s
+  /* Fastest answers win: proceed with whichever feeds replied within 3.3s
      instead of letting one slow route hold the whole refresh hostage. */
-  Promise.race([Promise.all(feedJobs.concat([editionJob])),sleep(3000)]).then(function(){
+  Promise.race([Promise.all(feedJobs.concat([editionJob])),sleep(3300)]).then(function(){
     var feedsOk=feedResults.filter(function(r){return r.ok}).length;
     var editionNew=edition.filter(function(s){
       var k=normUrl(s.sourceUrl);
@@ -1104,13 +1149,21 @@ function checkForUpdate(manual,force){
         }else{
           if(when<now-60*86400000)return;
           var score=amazingScore(title,desc,it.feed.bonus);
-          if(score<1)return;
+          /* Wow bar: only genuinely fun + teach + amaze items (score 7+)
+             get in — with this many big feeds there are plenty, and
+             ordinary science news stays out. */
+          if(score<7)return;
           have[key]=1;
           candidates.push({title:title,desc:desc,link:link,when:when,score:score,feed:it.feed,funny:false});
         }
       });
     });
-    candidates.sort(function(a,b){return b.when-a.when||b.score-a.score});
+    /* Best wow first (newest breaks ties) for picking; the picked set is
+       re-sorted newest-first below for display. Cap the candidate pool so
+       near-duplicate checks stay cheap however many feeds answered. */
+    candidates.sort(function(a,b){return b.score-a.score||b.when-a.when});
+    candidates=candidates.filter(function(c){return !c.funny}).slice(0,40)
+      .concat(candidates.filter(function(c){return c.funny}).slice(0,30));
     /* Pick up to 7 amazing + 5 funny stories plus spares (best first),
        at most 3 per feed, skipping near-duplicate headlines. Extra picks mean
        a failed translation never leaves the refresh empty-handed. */
@@ -1129,8 +1182,7 @@ function checkForUpdate(manual,force){
         if(!dup){c.words=words;c.picked=true;perFeed[feedKey]=(perFeed[feedKey]||0)+1;picked.push(c)}
       });
     }
-    pickFrom(2,false,mainCap+3);
-    if(pickedCount(false)<mainCap+2)pickFrom(1,false,mainCap+3);
+    pickFrom(7,false,mainCap+3);
     pickFrom(5,true,funnyCap+2);
     if(pickedCount(true)<funnyCap+1)pickFrom(3,true,funnyCap+2);
     picked.sort(function(a,b){return b.when-a.when||b.score-a.score});
