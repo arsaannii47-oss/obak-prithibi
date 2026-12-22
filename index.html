@@ -383,16 +383,19 @@ function renderHome(){
   }
   var visible=STORIES.filter(function(s){return s.category!=="মজার খবর"&&(filter==="সব"||s.category===filter)});
   if(!visible.length){el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">এই বিষয়ে এখনো কোনো ঘটনা আসেনি।</p>';return}
-  var html="";
+  var html="",heroStory=null;
   if(filter==="সব"){
-    /* Fresh live stories sit at the front newest-first, so visible[0] is
-       the hero; before they land, the baked hero rotates by date+hour. */
-    var hero=heroIndex(visible,freshMainOnTop);
-    html+='<h2 class="sec font-display">✦ সবচেয়ে নতুন ঘটনা</h2>'+card(visible[hero],true,0);
-    visible=visible.filter(function(s,i){return i!==hero});
+    /* After a refresh the feed is sorted newest-first, so STORIES[0]
+       (newest overall, funny or not) is the hero; before fresh stories
+       land, the baked hero rotates by date+hour. */
+    if(freshMainOnTop||freshFunnyOnTop)heroStory=STORIES[0];
+    else heroStory=visible[heroIndex(visible,false)];
+    html+='<h2 class="sec font-display">✦ সবচেয়ে নতুন ঘটনা</h2>'+card(heroStory,true,0);
+    visible=visible.filter(function(s){return s!==heroStory});
   }
   html+='<div class="dayhead"><h2 class="font-display">আজকের আরও ঘটনা</h2><div class="gold-rule"></div><span>'+bn(visible.length)+'টি ঘটনা</span></div>';
   html+='<div class="grid">'+visible.map(function(s,i){return card(s,false,i)}).join("")+'</div>';
+  if(filter==="সব")funnyList=funnyList.filter(function(s){return s!==heroStory});
   if(filter==="সব"&&funnyList.length){
     html+='<h2 class="sec funny-sec font-display">☺ মজার খবর</h2>'
       +'<p class="meta">হাসির সত্যি খবর, আলাদা ফিডে — উপরের ‘মজার খবর’ বোতামে চাপ দিলে শুধু এগুলোই দেখবে।</p>'
@@ -798,7 +801,7 @@ function fetchFeed(feed){
      then two CORS proxies. Live-tested: the first routes answer in ~1s. */
   var attempts=[
     function(){
-      var via="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed.url);
+      var via="https://api.rss2json.com/v1/api.json?count="+(dataSaver?20:50)+"&rss_url="+encodeURIComponent(feed.url);
       return fetchT(via,5000,{cache:"no-store"}).then(function(r){
         if(!r.ok)throw new Error(r.status);return r.json();
       }).then(function(d){
@@ -950,7 +953,7 @@ function translateItem(c){
     var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
     var summary=tr.descBn?fix(tr.descBn)
       :fix(tr.titleBn)+" — বিস্তারিত জানতে সূত্রের লিংকে পুরো খবরটা পড়ো।";
-    return {id:hashId(c.link),titleBn:fix(tr.titleBn),summaryBn:summary,
+    return {id:hashId(c.link),ts:c.when||0,titleBn:fix(tr.titleBn),summaryBn:summary,
       lessonBn:LESSONS[cat],category:cat,placeBn:null,
       sourceName:c.feed.name,sourceUrl:c.link};
   });
@@ -994,12 +997,16 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
     if(state.added>0||!picked.length)return state;
     /* Last resort: every route failed for every pick. One more title-only
        attempt on the best candidate after a pause, ignoring cooldowns. */
-    return sleep(1500).then(function(){
-      return translateChunk(picked[0].title,0.25);
-    }).then(function(titleBn){
-      var c=picked[0],cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc);
+    var tries=picked.slice(0,3),ti=0;
+    function tryNext(){
+      if(ti>=tries.length)return Promise.reject(new Error("all failed"));
+      var c=tries[ti++];
+      return translateChunk(c.title,0.25).then(function(t){return {c:c,titleBn:t}},tryNext);
+    }
+    return sleep(1500).then(tryNext).then(function(res){
+      var c=res.c,titleBn=res.titleBn,cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc);
       var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
-      insert({id:hashId(c.link),titleBn:fix(titleBn),
+      insert({id:hashId(c.link),ts:c.when||0,titleBn:fix(titleBn),
         summaryBn:fix(titleBn)+" — বিস্তারিত জানতে সূত্রের লিংকে পুরো খবরটা পড়ো।",
         lessonBn:LESSONS[cat],category:cat,placeBn:null,
         sourceName:c.feed.name,sourceUrl:c.link},0);
@@ -1057,14 +1064,59 @@ function markUpdateFailed(){
   updateHeaderDate();
   if(!hasUpdated)document.getElementById("meta-updated").textContent="সর্বশেষ হালনাগাদ: এখনো হয়নি";
 }
+/* Fetched stories are cached on the device (public feed content only,
+   capped, exact-URL deduped). Without this every visit re-fetched the
+   same top picks and the total froze (67 baked + same 11 = 78 all day);
+   with it, shown stories are known on the next visit, so the next
+   genuinely new items are picked and the count keeps growing. */
+var LIVE_CACHE_KEY="obak-prithibi-live-stories-v1";
+function saveLiveCache(fresh){
+  try{
+    var cur=[];try{cur=JSON.parse(localStorage.getItem(LIVE_CACHE_KEY)||"[]")}catch(e){}
+    if(!Array.isArray(cur))cur=[];
+    var seen={},merged=[];
+    fresh.concat(cur).forEach(function(st){
+      if(!st||!st.titleBn||!st.sourceUrl)return;
+      var k=normUrl(st.sourceUrl);if(seen[k])return;seen[k]=1;merged.push(st);
+    });
+    merged=merged.slice(0,160);
+    try{localStorage.setItem(LIVE_CACHE_KEY,JSON.stringify(merged))}
+    catch(e2){try{localStorage.setItem(LIVE_CACHE_KEY,JSON.stringify(merged.slice(0,80)))}catch(e3){}}
+  }catch(e){}
+}
+function loadLiveCache(){
+  var cur=[];
+  try{cur=JSON.parse(localStorage.getItem(LIVE_CACHE_KEY)||"[]")}catch(e){}
+  if(!Array.isArray(cur)||!cur.length)return;
+  var have={},cached=[];
+  STORIES.forEach(function(st){have[normUrl(st.sourceUrl)]=1});
+  cur.forEach(function(st){
+    if(!st||!st.titleBn||!st.summaryBn||!st.sourceUrl||!st.category)return;
+    var k=normUrl(st.sourceUrl);if(have[k])return;have[k]=1;cached.push(st);
+  });
+  if(!cached.length)return;
+  STORIES=cached.concat(STORIES);
+  sortNewestFirst();
+  cached.forEach(function(st){
+    if(st.category==="মজার খবর")freshFunnyOnTop=true;else freshMainOnTop=true;
+  });
+}
+/* Whole feed newest-first by publication time (ts). Undated baked
+   stories keep their curated relative order after the dated ones
+   (Array.sort is stable), so the hero is the newest story overall. */
+function sortNewestFirst(){
+  STORIES=STORIES.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+}
 function insertStories(fresh,at){
   if(!fresh.length)return 0;
+  saveLiveCache(fresh);
   /* Fresh stories now lead the list: the hero becomes the freshest one
      and the baked date+hour rotation stops for that section. */
   fresh.forEach(function(s){
     if(s.category==="মজার খবর")freshFunnyOnTop=true;else freshMainOnTop=true;
   });
   STORIES=STORIES.slice(0,at).concat(fresh,STORIES.slice(at));
+  sortNewestFirst();
   updateHeaderDate();
   renderFilters();renderHome();
   if(view==="search")renderSearch();
@@ -1180,10 +1232,12 @@ function checkForUpdate(manual,force,announce){
         }else{
           if(when<now-60*86400000)return;
           var score=amazingScore(title,desc,it.feed.bonus);
-          /* Wow bar: only genuinely fun + teach + amaze items (score 7+)
-             get in — with this many big feeds there are plenty, and
-             ordinary science news stays out. */
-          if(score<7)return;
+          /* Pool keeps score 4+ (excluded topics already scored -1);
+             picking below fills from the wow tier (7+) first and only
+             relaxes if a refresh would otherwise come back short, so
+             genuinely new items keep arriving instead of the count
+             freezing once the top tier is exhausted. */
+          if(score<4)return;
           have[key]=1;
           candidates.push({title:title,desc:desc,link:link,when:when,score:score,feed:it.feed,funny:false});
         }
@@ -1193,8 +1247,8 @@ function checkForUpdate(manual,force,announce){
        re-sorted newest-first below for display. Cap the candidate pool so
        near-duplicate checks stay cheap however many feeds answered. */
     candidates.sort(function(a,b){return b.score-a.score||b.when-a.when});
-    candidates=candidates.filter(function(c){return !c.funny}).slice(0,40)
-      .concat(candidates.filter(function(c){return c.funny}).slice(0,30));
+    candidates=candidates.filter(function(c){return !c.funny}).slice(0,90)
+      .concat(candidates.filter(function(c){return c.funny}).slice(0,50));
     /* Pick up to 7 amazing + 5 funny stories plus spares (best first),
        at most 3 per feed, skipping near-duplicate headlines. Extra picks mean
        a failed translation never leaves the refresh empty-handed. */
@@ -1203,19 +1257,21 @@ function checkForUpdate(manual,force,announce){
     function pickFrom(minScore,funny,cap){
       candidates.forEach(function(c){
         var feedKey=c.feed.name+(c.funny?"|f":"");
-        if(pickedCount(funny)>=cap||!!c.funny!==funny||c.picked||c.score<minScore||(perFeed[feedKey]||0)>=3)return;
+        if(pickedCount(funny)>=cap||!!c.funny!==funny||c.picked||c.score<minScore||(perFeed[feedKey]||0)>=4)return;
         var words=c.title.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
           .filter(function(w){return w.length>2&&"the and for with from that this will have".indexOf(w)<0});
         var dup=picked.some(function(p){
           var shared=words.filter(function(w){return p.words.indexOf(w)>=0}).length;
-          return shared/Math.max(1,Math.min(words.length,p.words.length))>=0.45;
+          return shared/Math.max(1,Math.min(words.length,p.words.length))>=0.6;
         });
         if(!dup){c.words=words;c.picked=true;perFeed[feedKey]=(perFeed[feedKey]||0)+1;picked.push(c)}
       });
     }
-    pickFrom(7,false,mainCap+3);
-    pickFrom(5,true,funnyCap+2);
-    if(pickedCount(true)<funnyCap+1)pickFrom(3,true,funnyCap+2);
+    pickFrom(7,false,mainCap+6);
+    if(pickedCount(false)<mainCap)pickFrom(5,false,mainCap+6);
+    if(pickedCount(false)<mainCap)pickFrom(4,false,mainCap+6);
+    pickFrom(5,true,funnyCap+4);
+    if(pickedCount(true)<funnyCap+1)pickFrom(3,true,funnyCap+4);
     picked.sort(function(a,b){return b.when-a.when||b.score-a.score});
     /* Edition stories land at once; feed picks are translated gently and
        inserted one by one as each finishes. Feedback (toast) lands by
@@ -1254,7 +1310,7 @@ function checkForUpdate(manual,force,announce){
         scheduleRetry();
       }else{
         failRetries=0;
-        if(feedbackWanted)showToast("সবচেয়ে নতুন ঘটনাই দেখছো — নতুন কিছু আসেনি");
+        if(feedbackWanted)showToast("ফিড যাচাই হয়েছে — এর চেয়ে নতুন ঘটনা এখনো আসেনি");
       }
     });
     return run.feedback.then(function(st){
@@ -1385,6 +1441,7 @@ window.addEventListener("online",function(){setTimeout(function(){checkForUpdate
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&navigator.onLine&&(!checkedOnce||Date.now()-Math.max(lastCheckAt,pageLoadedAt)>(dataSaver?60:15)*60*1000))checkForUpdate(false,false,true);
 });
+loadLiveCache();
 updateHeaderDate();renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
 /* Entering the page fetches fresh stories at once — the same live check
    as a pull-refresh, with the collecting pill showing over the baked
