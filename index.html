@@ -85,10 +85,11 @@ h2.sec{color:#f5c542;font-size:1.3rem;display:flex;gap:.5rem;align-items:center;
 .grid{display:grid;gap:1rem}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
 article.card{border-radius:24px;padding:1.25rem;display:flex;flex-direction:column;height:100%;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 10px 28px rgba(0,0,0,.38);content-visibility:auto;contain-intrinsic-block-size:auto 620px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
 article.card.large{contain-intrinsic-block-size:auto 780px}
-/* Story photo: the real image from the source, big at the top of the
-   card; tapping it opens the full-screen viewer. If the image cannot
-   load, the figure removes itself and the card looks as before. */
-.card-img{position:relative;display:block;width:calc(100% + 2.5rem);margin:-1.25rem -1.25rem 1rem;padding:0;border:0;border-radius:24px 24px 0 0;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(150deg,rgba(212,175,55,.22),rgba(13,18,36,.85));cursor:zoom-in;flex-shrink:0}
+/* Story photo: the real image from the source, big under the title
+   and above the description; tapping it opens the full-screen viewer.
+   If the image cannot load, the figure removes itself and the card
+   looks as before. */
+.card-img{position:relative;display:block;width:100%;margin:.9rem 0 0;padding:0;border:1px solid rgba(212,175,55,.4);border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(150deg,rgba(212,175,55,.22),rgba(13,18,36,.85));cursor:zoom-in;flex-shrink:0}
 .card.large .card-img{aspect-ratio:16/8.2}
 .card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease),transform .8s var(--ease)}
 .card-img img.loaded{opacity:1}
@@ -122,7 +123,7 @@ h2.sec.funny-sec{color:#5eead4}
 @keyframes pop{0%{transform:scale(.7)}50%{transform:scale(1.28)}100%{transform:scale(1)}}
 .card h3{color:#fff6dd;font-size:1.3rem;line-height:1.4;margin:.75rem 0 0}
 .card.large h3{font-size:1.6rem}@media(min-width:640px){.card.large h3{font-size:1.9rem}}
-.place{color:var(--dim);font-size:.9rem;margin:.35rem 0 0;display:flex;gap:.3rem;align-items:center}
+.place{color:var(--dim);font-size:.9rem;margin:.75rem 0 0;display:flex;gap:.3rem;align-items:center}
 .summary{color:#efe3c2;line-height:1.7;flex:1;margin:.75rem 0 0}
 .card.large .summary{font-size:1.12rem}
 .lesson{margin-top:1rem;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08);border-radius:16px;padding:.75rem 1rem}
@@ -563,10 +564,10 @@ function card(s,large,i,featured){
   var on=!!liked[s.id];
   var funny=s.category==="মজার খবর";
   return '<article class="card glass'+((i||0)<8?" rise":"")+(large?" large":"")+(featured?" featured":"")+'" style="--d:'+(Math.min(i||0,8)*70)+'ms">'
-  +cardImg(s,large)
   +'<div class="top"><span class="badges">'+(featured?'<span class="feat-badge">★ আজকের সেরা</span>':"")+'<span class="cat'+(funny?" funny":"")+'">'+(funny?"☺ ":"✦ ")+esc(s.category)+'</span></span>'
   +'<button type="button" class="heart'+(on?" on":"")+'" data-like="'+s.id+'" aria-pressed="'+on+'" aria-label="'+esc(on?"“"+s.titleBn+"” পছন্দের তালিকা থেকে সরাও":"“"+s.titleBn+"” পছন্দের তালিকায় রাখো")+'">'+heart+'</button></div>'
   +'<h3 class="font-display">'+esc(s.titleBn)+'</h3>'
+  +cardImg(s,large)
   +(s.placeBn?'<p class="place">◎ '+esc(s.placeBn)+'</p>':"")
   +'<p class="summary">'+esc(previewBn(s.summaryBn,large))+'</p>'
   +'<div class="lesson"><b>'+(funny?"☺":"✦")+' যা শিখলাম</b><p>'+esc(s.lessonBn)+'</p></div>'
@@ -1357,7 +1358,9 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
 }
 function fetchEdition(){
   if(!/^https?:$/.test(window.location.protocol))return Promise.resolve([]);
-  return fetchT(window.location.href.split("#")[0],2500,{cache:"no-store",headers:{"Cache-Control":"no-cache"}})
+  /* Re-read the published edition from its canonical public address so
+     a freshly deployed STORIES list merges in without a reload. */
+  return fetchT(SITE_URL,2500,{cache:"no-store",headers:{"Cache-Control":"no-cache"}})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
     .then(function(html){
       var m=html.match(/var STORIES=(\[[\s\S]*?\]);\s*var BN=/);
