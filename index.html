@@ -83,8 +83,8 @@ body.offline .chip.active,.chip.active{background:linear-gradient(180deg,#f5c542
 h2.sec,.dayhead,footer,.view>p.meta,.view>label.meta{text-shadow:0 2px 16px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.7)}
 h2.sec{color:#f5c542;font-size:1.3rem;display:flex;gap:.5rem;align-items:center;margin:2rem 0 .75rem}
 .grid{display:grid;gap:1rem}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-article.card{border-radius:24px;padding:1.25rem;display:flex;flex-direction:column;height:100%;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 10px 28px rgba(0,0,0,.38);content-visibility:auto;contain-intrinsic-block-size:auto 620px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
-article.card.large{contain-intrinsic-block-size:auto 780px}
+article.card{border-radius:24px;padding:1.25rem;display:flex;flex-direction:column;height:100%;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));box-shadow:inset 0 1px 0 rgba(255,240,200,.3),0 10px 28px rgba(0,0,0,.38);content-visibility:auto;contain-intrinsic-block-size:auto 720px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
+article.card.large{contain-intrinsic-block-size:auto 900px}
 /* Story photo: the real image from the source, big under the title
    and above the description; tapping it opens the full-screen viewer.
    If the image cannot load, the figure removes itself and the card
@@ -124,8 +124,10 @@ h2.sec.funny-sec{color:#5eead4}
 .card h3{color:#fff6dd;font-size:1.3rem;line-height:1.4;margin:.75rem 0 0}
 .card.large h3{font-size:1.6rem}@media(min-width:640px){.card.large h3{font-size:1.9rem}}
 .place{color:var(--dim);font-size:.9rem;margin:.75rem 0 0;display:flex;gap:.3rem;align-items:center}
-.summary{color:#efe3c2;line-height:1.7;flex:1;margin:.75rem 0 0}
+.summary{color:#efe3c2;line-height:1.75;flex:1;margin:.75rem 0 0}
 .card.large .summary{font-size:1.12rem}
+.morebtn{align-self:flex-start;background:none;border:0;padding:.4rem .25rem;margin-top:.3rem;color:#f5c542;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(212,175,55,.6)}
+@media(hover:hover){.morebtn:hover{color:#ffe9a8}}
 .lesson{margin-top:1rem;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08);border-radius:16px;padding:.75rem 1rem}
 .lesson b{color:#5eead4;font-size:.92rem;display:flex;gap:.4rem;align-items:center}
 .lesson p{color:#e6fff9;margin:.25rem 0 0;line-height:1.65}
@@ -147,8 +149,9 @@ article.card.featured{border-color:rgba(245,197,66,.9);box-shadow:inset 0 1px 0 
 .streak .flame{display:inline-block;animation:pop .7s cubic-bezier(.34,1.4,.64,1)}
 .streak[hidden]{display:none}
 .source{margin-top:.85rem;align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:.25rem .5rem;color:#f5c542;font-weight:600;text-underline-offset:4px;text-decoration-color:rgba(212,175,55,.6)}
-/* Feed card: title + preview lines, with the lesson and source link
-   shown directly on the card — no expand button. */
+/* Feed card: title, photo, then a fuller description — several lines
+   of real detail on the card, with an expand button when the story
+   carries even more. */
 .dayhead{display:flex;align-items:center;gap:.75rem;margin:2.5rem 0 1rem}
 .dayhead h2{color:#f9e29c;font-size:1.15rem;margin:0;white-space:nowrap}
 .dayhead span{color:var(--dim);font-size:.9rem;white-space:nowrap}
@@ -450,18 +453,19 @@ function heroIndex(list,freshOnTop){
   /* Skip index 0: that baked story already had its turn on top. */
   return 1+(heroSeed%(list.length-1));
 }
-/* Feed preview: the first sentences, enough lines for the reader to grasp
-   what the story is about — not a one-line teaser, not the whole story.
-   Sentence-aware so it never stops mid-thought. */
+/* Feed description: several full sentences of real detail right on the
+   card — what happened, where, and why it is amazing — not a one-line
+   teaser. Sentence-aware so it never stops mid-thought; when the story
+   carries more than fits, the card offers an expand button. */
 function previewBn(text,large){
-  var t=String(text||"").trim(), target=large?205:168, cap=large?285:250;
+  var t=String(text||"").trim(), target=large?430:340, cap=large?560:460;
   if(t.length<=target)return t;
   var sents=t.match(/[^।!?]+[।!?]+["'”’)]*\s*|[^।!?]+$/g)||[t];
   var out="";
   for(var i=0;i<sents.length;i++){
     if(out&&out.trim().length>=target)break;
-    if(i>=3)break;
-    if(i===sents.length-1&&out.trim().length>=130)break;
+    if(i>=6)break;
+    if(i===sents.length-1&&out.trim().length>=320)break;
     out+=sents[i];
   }
   out=out.trim();
@@ -560,6 +564,13 @@ document.getElementById("lb-img").addEventListener("click",function(){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")closeLightbox();
 });
+function summaryHtml(s,large){
+  var full=String(s.summaryBn||"").trim(), prev=previewBn(full,large);
+  var html='<p class="summary">'+esc(prev)+'</p>';
+  if(prev.length<full.length)
+    html+='<button type="button" class="morebtn" data-more="'+s.id+'" data-large="'+(large?1:0)+'" aria-expanded="false" aria-label="'+esc("“"+s.titleBn+"” — আরও বিস্তারিত পড়ো")+'">আরও বিস্তারিত পড়ো ▾</button>';
+  return html;
+}
 function card(s,large,i,featured){
   var on=!!liked[s.id];
   var funny=s.category==="মজার খবর";
@@ -569,7 +580,7 @@ function card(s,large,i,featured){
   +'<h3 class="font-display">'+esc(s.titleBn)+'</h3>'
   +cardImg(s,large)
   +(s.placeBn?'<p class="place">◎ '+esc(s.placeBn)+'</p>':"")
-  +'<p class="summary">'+esc(previewBn(s.summaryBn,large))+'</p>'
+  +summaryHtml(s,large)
   +'<div class="lesson"><b>'+(funny?"☺":"✦")+' যা শিখলাম</b><p>'+esc(s.lessonBn)+'</p></div>'
   +'<div class="actions">'+reactBtn(s,"wow","😲","অবাক হলাম")+reactBtn(s,"love","❤️","ভালো লাগল")
   +'<button type="button" class="sharebtn" data-share="'+s.id+'" aria-label="'+esc("“"+s.titleBn+"” বন্ধুদের পাঠাও")+'">'+shareIcon+'শেয়ার করো</button></div>'
@@ -780,6 +791,21 @@ function shareStory(s){
   }else copyShareText(text+"\n"+SITE_URL);
 }
 document.addEventListener("click",function(e){
+  var more=e.target.closest("[data-more]");
+  if(more){
+    var mid=more.getAttribute("data-more"),mstory=null;
+    STORIES.forEach(function(x){if(String(x.id)===String(mid))mstory=x});
+    var art=more.closest("article.card"),sum=art?art.querySelector(".summary"):null;
+    if(mstory&&sum){
+      var expanded=more.getAttribute("aria-expanded")==="true";
+      sum.textContent=expanded?previewBn(mstory.summaryBn,more.getAttribute("data-large")==="1")
+                               :String(mstory.summaryBn||"").trim();
+      more.setAttribute("aria-expanded",String(!expanded));
+      more.innerHTML=expanded?"আরও বিস্তারিত পড়ো ▾":"কম দেখাও ▴";
+      more.setAttribute("aria-label","“"+mstory.titleBn+"” — "+(expanded?"আরও বিস্তারিত পড়ো":"কম দেখাও"));
+    }
+    return;
+  }
   var imgBtn=e.target.closest("[data-img]");
   if(imgBtn){
     var iid=imgBtn.getAttribute("data-img"),istory=null;
@@ -1016,10 +1042,24 @@ function cleanText(html,title){
   t=t.replace(/^Editor'?s Note:[^.]*\.\s*/i,"");
   if(title&&t.toLowerCase().indexOf(title.toLowerCase())===0)t=t.slice(title.length).replace(/^[\s:–—-]+/,"");
   t=t.replace(/^(APOD|Science|News)\s+(APOD|Science)\b/i,"").trim();
-  if(t.length>440){
-    t=t.slice(0,440);
+  /* Full-article bodies carry share prompts, photo credits and the
+     excerpt repeated at the top; strip those so the description is
+     all real detail. */
+  t=t.replace(/(^|\.\s)(Read more|Continue reading|Advertisement|Share this article)\s*\.?\s*/gi,"$1");
+  t=t.replace(/(^|\.\s)(Photo|Image|Picture|Credit):[^.!?]*[.!?]\s*/gi,"$1");
+  if(t.length>200){
+    var seenS={},kept=[];
+    (t.match(/[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g)||[t]).forEach(function(sent){
+      var k=sent.trim().toLowerCase().replace(/\s+/g," ");
+      if(k.length>25&&seenS[k])return;
+      seenS[k]=1;kept.push(sent);
+    });
+    t=kept.join("").replace(/\s+/g," ").trim();
+  }
+  if(t.length>1150){
+    t=t.slice(0,1150);
     var cut=Math.max(t.lastIndexOf(". "),t.lastIndexOf("! "),t.lastIndexOf("? "));
-    if(cut>180)t=t.slice(0,cut+1);else t=t.replace(/\s+\S*$/,"")+"…";
+    if(cut>500)t=t.slice(0,cut+1);else t=t.replace(/\s+\S*$/,"")+"…";
   }
   return t;
 }
@@ -1123,7 +1163,11 @@ function parseXmlFeed(xml,feed){
     var g=function(tag){var el=nodes[i].querySelector(tag);return el?el.textContent:""};
     var link=g("link");
     if(!link){var le=nodes[i].querySelector("link");link=le?(le.getAttribute("href")||""):""}
-    items.push({title:g("title"),link:link,description:g("description")||g("summary")||g("content"),pubDate:g("pubDate")||g("published")||g("updated"),image:xmlImage(nodes[i]),feed:feed});
+    var bodies=[g("description"),g("summary"),g("content")];
+    var enc=nodes[i].getElementsByTagName("content:encoded")[0];
+    if(enc)bodies.push(enc.textContent);
+    bodies.sort(function(a,b){return (b||"").length-(a||"").length});
+    items.push({title:g("title"),link:link,description:bodies[0]||"",pubDate:g("pubDate")||g("published")||g("updated"),image:xmlImage(nodes[i]),feed:feed});
   }
   return items;
 }
@@ -1147,7 +1191,8 @@ function fetchFeed(feed){
       }).then(function(d){
         if(!d||d.status!=="ok"||!d.items||!d.items.length)throw new Error("empty feed");
         return d.items.map(function(it){
-          return {title:it.title,link:it.link||it.guid,description:it.description||it.content,pubDate:it.pubDate,image:rssJsonImage(it),feed:feed};
+          var body=(it.content&&(it.content.length>(it.description||"").length))?it.content:it.description;
+          return {title:it.title,link:it.link||it.guid,description:body,pubDate:it.pubDate,image:rssJsonImage(it),feed:feed};
         });
       });
     }
@@ -1251,45 +1296,72 @@ function firstSentence(desc){
   var m=String(desc||"").match(/^[^.!?]{20,}?[.!?]/);
   return m?m[0].trim():String(desc||"").slice(0,160).trim();
 }
-function shortDesc(desc){
-  /* Translate at most ~300 chars (first sentence or two): smaller chunks
-     answer faster and hit rate limits far less than full descriptions. */
-  var parts=String(desc||"").match(/[^.!?]+[.!?]+/g)||[String(desc||"")];
+function detailDesc(desc){
+  /* The detailed description: enough sentences to tell the whole story
+     on the card — what happened, the numbers, the why — taken from the
+     article body, not just its one-line excerpt. Data saver asks for
+     less, since every extra sentence is another translation chunk. */
+  var target=dataSaver?320:560, cap=dataSaver?430:880;
+  var parts=String(desc||"").match(/[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g)||[String(desc||"")];
   var out="";
   for(var i=0;i<parts.length;i++){
-    if(out&&(out.length+parts[i].length>300))break;
+    if(out&&out.trim().length>=target)break;
+    if(out&&(out.length+parts[i].length>cap))break;
     out+=parts[i];
-    if(out.length>=180)break;
   }
   out=out.trim();
-  if(out.length>320)out=out.slice(0,320).replace(/\s+\S*$/,"")+"…";
-  return out||String(desc||"").slice(0,300);
+  if(out.length>cap)out=out.slice(0,cap).replace(/\s+\S*$/,"")+"…";
+  return out||String(desc||"").slice(0,cap);
+}
+function translateDesc(desc){
+  /* Translate the detailed description in small sentence chunks, one
+     after another: small chunks answer faster and hit rate limits far
+     less than one big call, and if a later chunk fails the detail
+     already translated still lands on the card. */
+  var text=detailDesc(desc),parts=text.match(/[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g)||[text];
+  var chunks=[],cur="";
+  parts.forEach(function(part){
+    if(cur&&(cur.length+part.length>430)){chunks.push(cur.trim());cur=""}
+    cur+=part;
+  });
+  if(cur.trim())chunks.push(cur.trim());
+  var done=[];
+  var chain=Promise.resolve();
+  chunks.forEach(function(chunk){
+    chain=chain.then(function(){
+      return translateChunk(chunk,0.2).then(function(bnText){done.push(bnText)},function(){});
+    });
+  });
+  return chain.then(function(){
+    if(!done.length)throw new Error("description translation failed");
+    return done.join(" ");
+  });
 }
 function translateItem(c){
   /* Per-item isolation with partial success: if the summary will not
      translate, the story still lands with its Bangla headline; if the
      headline fails, one is derived from the translated summary. Only a
      total failure of both fields drops the item. */
-  var descShort=shortDesc(c.desc);
+  var descText=detailDesc(c.desc);
   return translateChunk(c.title,0.25).then(function(titleBn){
-    return translateChunk(descShort,0.2).then(function(descBn){
+    return translateDesc(c.desc).then(function(descBn){
       return {titleBn:titleBn,descBn:descBn};
     },function(){
       var first=firstSentence(c.desc);
-      if(first&&first!==descShort)
+      if(first&&first!==descText)
         return translateChunk(first,0.2).then(function(d){
           return {titleBn:titleBn,descBn:d};
         },function(){return {titleBn:titleBn,descBn:null}});
       return {titleBn:titleBn,descBn:null};
     });
   },function(){
-    return translateChunk(descShort,0.2).then(function(descBn){
+    return translateDesc(c.desc).then(function(descBn){
       var t=firstSentence(descBn);
       if(t.length>100)t=t.slice(0,100).replace(/\s+\S*$/,"")+"…";
       return {titleBn:t,descBn:descBn};
     });
   }).then(function(tr){
-    var cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc);
+    var cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
     var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
     var summary=tr.descBn?fix(tr.descBn)
       :fix(tr.titleBn)+" — বিস্তারিত জানতে সূত্রের লিংকে পুরো খবরটা পড়ো।";
@@ -1344,7 +1416,7 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
       return translateChunk(c.title,0.25).then(function(t){return {c:c,titleBn:t}},tryNext);
     }
     return sleep(1500).then(tryNext).then(function(res){
-      var c=res.c,titleBn=res.titleBn,cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc);
+      var c=res.c,titleBn=res.titleBn,cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
       var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
       insert({id:hashId(c.link),ts:c.when||0,titleBn:fix(titleBn),
         summaryBn:fix(titleBn)+" — বিস্তারিত জানতে সূত্রের লিংকে পুরো খবরটা পড়ো।",
@@ -1411,7 +1483,7 @@ function markUpdateFailed(){
    same top picks and the total froze (67 baked + same 11 = 78 all day);
    with it, shown stories are known on the next visit, so the next
    genuinely new items are picked and the count keeps growing. */
-var LIVE_CACHE_KEY="obak-prithibi-live-stories-v1";
+var LIVE_CACHE_KEY="obak-prithibi-live-stories-v2"; /* v2: fuller descriptions */
 function saveLiveCache(fresh){
   try{
     var cur=[];try{cur=JSON.parse(localStorage.getItem(LIVE_CACHE_KEY)||"[]")}catch(e){}
@@ -1570,19 +1642,19 @@ function checkForUpdate(manual,force,announce){
         var link=String(it.link||"").trim(),key=normUrl(link);
         if(link&&have[key])backfillImage(key,it.image);
         if(!link||have[key]||inFlight[key])return;
-        var title=cleanText(it.title,""),desc=cleanText(it.description,title);
+        var title=cleanText(it.title,""),desc=cleanText(it.description,title),lead=desc.slice(0,440);
         if(title.length<15||desc.length<40)return;
         var when=Date.parse(it.pubDate)||now;
         if(when>now+86400000)return;
         if(it.feed.funny){
           if(when<now-30*86400000)return;
-          var fscore=funnyScore(title,desc,it.feed);
+          var fscore=funnyScore(title,lead,it.feed);
           if(fscore<(it.feed.strict?4:3))return;
           have[key]=1;
           candidates.push({title:title,desc:desc,link:link,when:when,score:fscore,image:it.image||null,feed:it.feed,funny:true});
         }else{
           if(when<now-60*86400000)return;
-          var score=amazingScore(title,desc,it.feed.bonus);
+          var score=amazingScore(title,lead,it.feed.bonus);
           /* Pool keeps score 4+ (excluded topics already scored -1);
              picking below fills from the wow tier (7+) first and only
              relaxes if a refresh would otherwise come back short, so
