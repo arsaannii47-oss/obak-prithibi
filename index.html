@@ -345,7 +345,7 @@ body.lang-lock{overflow:hidden}
 </div>
 <noscript><style>#intro{display:none}</style><p style="padding:1rem;text-align:center">অবাক পৃথিবী — পৃথিবীর অদ্ভুত সত্যি ঘটনা, মজার খবর, বিজ্ঞান ও প্রকৃতির বিস্ময় বাংলায়। সব ঘটনা পড়তে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করো।</p></noscript>
 <div id="banner"></div>
-<div id="pull-ind" class="glass" role="status" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="pull-txt">আপডেট করতে আরও টানো</span></div>
+<div id="pull-ind" class="glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="pull-txt">আপডেট করতে আরও টানো</span></div>
 <div id="toast" class="glass" role="status"></div>
 <main>
 <section id="view-home" class="view active" aria-label="হোম">
@@ -448,6 +448,19 @@ var liked={}, filter="সব", view="home";
 var SITE_URL="https://arsaannii47-oss.github.io/obak-prithibi/";
 function storeGet(key){try{return JSON.parse(localStorage.getItem(key)||"null")}catch(e){return null}}
 function storeSet(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+/* Liked posts live on this device, like reactions and the streak:
+   they must survive closing and reopening the page. */
+var LIKED_KEY="obak-prithibi-liked-v1";
+(function(){
+  var saved=storeGet(LIKED_KEY);
+  if(saved&&typeof saved==="object"&&!Array.isArray(saved))
+    Object.keys(saved).forEach(function(k){if(saved[k])liked[k]=true});
+})();
+function saveLiked(){
+  var keys=Object.keys(liked);
+  if(keys.length>300)keys.slice(0,keys.length-300).forEach(function(k){delete liked[k]});
+  storeSet(LIKED_KEY,liked);
+}
 /* ---- Language: Bangla / English for the whole site ----
    First visit (nothing saved) shows a chooser; the choice is saved on
    this device and can be changed anytime in Settings, applying at
@@ -490,6 +503,7 @@ bn:{
  resetDoneToast:"সব সেটিংস আগের মতো করা হয়েছে",
  resetNote:"ভাষা এই ডিভাইসে সেভ থাকে; বাকি সেটিংস এই খোলা পেজেই থাকে; পেজ আবার খুললে আগের মতো হয়ে যাবে।",
  clearLikedBtn:"পছন্দের তালিকা খালি করো",clearLikedDone:"পছন্দের তালিকা খালি করা হয়েছে।",
+ clearLikedArmBtn:"নিশ্চিত তো? আবার চাপ দিলেই সব মুছবে",
  navHome:"হোম",navSearch:"খোঁজ",navLiked:"পছন্দের পোস্ট",navSettings:"সেটিংস",navLabel:"নিচের বার",
  openSuffix:" খোলো",viewHome:"হোম",viewSearch:"খোঁজ",viewLiked:"পছন্দের পোস্ট",viewSettings:"সেটিংস",
  featuredBadge:"★ আজকের সেরা",lessonTitle:"যা শিখলাম",share:"শেয়ার করো",
@@ -557,6 +571,7 @@ en:{
  resetDoneToast:"All settings have been reset",
  resetNote:"Your language stays saved on this device; the other settings live in this open page and reset when you reopen it.",
  clearLikedBtn:"Clear the liked list",clearLikedDone:"The liked list has been cleared.",
+ clearLikedArmBtn:"Are you sure? Tap again to clear all",
  navHome:"Home",navSearch:"Search",navLiked:"Liked",navSettings:"Settings",navLabel:"Bottom bar",
  openSuffix:"",viewHome:"Home",viewSearch:"Search",viewLiked:"Liked posts",viewSettings:"Settings",
  featuredBadge:"★ Today's best",lessonTitle:"What we learned",share:"Share",
@@ -655,6 +670,8 @@ function foundText(n){
 var TRANS_KEY="obak-prithibi-translations-v1";
 var LANG_FIELDS=["titleBn","summaryBn","lessonBn","placeBn","sourceName",
                  "titleEn","summaryEn","lessonEn","placeEn","sourceNameEn"];
+var KNOWN_CATS=["মজার খবর","মহাকাশ","প্রকৃতি ও প্রাণী","ইতিহাস ও আবিষ্কার",
+                "প্রযুক্তি","মানুষ ও রেকর্ড","বিজ্ঞান"];
 function transCache(){
   var m=storeGet(TRANS_KEY);
   return (m&&typeof m==="object"&&!Array.isArray(m))?m:{};
@@ -732,6 +749,11 @@ function applyStaticLang(){
     document.getElementById("reset-settings").classList.remove("armed");
   }
   setText("reset-settings",t("resetBtn"));
+  if(typeof clearLikedArmed!=="undefined"&&clearLikedArmed){
+    clearLikedArmed=false;clearTimeout(clearLikedTimer);
+    document.getElementById("clear-liked").classList.remove("armed");
+  }
+  setText("clear-liked",t("clearLikedBtn"));
   setText("reset-notice","");setText("notice","");
   updateIntroLang();
 }
@@ -766,6 +788,9 @@ function applyLang(){
 }
 function chooseLang(v,fromChooser){
   LANG=v;langChosen=true;
+  /* Queued card translations were for the old language; drop them so
+     the new language's cards start translating at once. */
+  if(typeof transQueue!=="undefined"){transQueue=[];transQueued={};transFailed={};transTries={}}
   try{localStorage.setItem(LANG_KEY,v)}catch(e){}
   document.documentElement.classList.remove("lang-pending");
   var chooser=document.getElementById("lang-chooser");
@@ -785,6 +810,15 @@ document.addEventListener("click",function(e){
   var fromChooser=!!b.closest("#lang-chooser");
   if(!fromChooser&&b.getAttribute("data-lang")===LANG)return;
   chooseLang(b.getAttribute("data-lang"),fromChooser);
+});
+/* While the first-visit chooser is up, Tab stays inside it. */
+document.getElementById("lang-chooser").addEventListener("keydown",function(e){
+  if(e.key!=="Tab")return;
+  var btns=this.querySelectorAll("[data-lang]");
+  if(!btns.length)return;
+  var first=btns[0],last=btns[btns.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 
 /* Reactions (😲 / ❤️) live on this device only: one tap adds yours,
@@ -942,6 +976,9 @@ function imgFail(img){
 }
 var zoomIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 function cardImg(s,large){
+  /* Data saver means the photo is not downloaded at all, not merely
+     hidden after loading. Toggling saver re-renders the lists. */
+  if(typeof dataSaver!=="undefined"&&dataSaver)return "";
   var iv=imgVariants(s.imageUrl);
   if(!iv)return "";
   return '<button type="button" class="card-img" data-img="'+s.id+'" aria-label="'+esc("“"+sTitle(s)+"”"+t("photoZoomAria"))+'">'
@@ -950,8 +987,9 @@ function cardImg(s,large){
   +'<span class="img-credit">'+esc(t("photoCredit")+sSource(s))+'</span>'
   +'<span class="img-zoom" aria-hidden="true">'+zoomIcon+'</span></button>';
 }
-var lbStory=null;
+var lbStory=null,lbReturnFocus=null;
 function openLightbox(s,keepFocus){
+  if(!keepFocus)lbReturnFocus=document.activeElement;
   lbStory=s;
   var iv=imgVariants(s.imageUrl);if(!iv)return;
   var lb=document.getElementById("lightbox"),img=document.getElementById("lb-img");
@@ -974,6 +1012,8 @@ function closeLightbox(){
   lb.hidden=true;lbStory=null;
   document.body.classList.remove("lb-lock");
   document.getElementById("lb-img").removeAttribute("src");
+  if(lbReturnFocus&&document.contains(lbReturnFocus))lbReturnFocus.focus();
+  lbReturnFocus=null;
 }
 document.getElementById("lb-close").addEventListener("click",closeLightbox);
 document.getElementById("lightbox").addEventListener("click",function(e){
@@ -985,11 +1025,12 @@ document.getElementById("lb-img").addEventListener("click",function(){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")closeLightbox();
 });
+var expandedStories={}; /* survives re-renders (refresh inserts, language switch) */
 function summaryHtml(s,large){
-  var full=String(sSummary(s)||"").trim(), prev=previewBn(full,large);
-  var html='<p class="summary">'+esc(prev)+'</p>';
+  var full=String(sSummary(s)||"").trim(), prev=previewBn(full,large), open=!!expandedStories[s.id];
+  var html='<p class="summary">'+esc(open?full:prev)+'</p>';
   if(prev.length<full.length)
-    html+='<button type="button" class="morebtn" data-more="'+s.id+'" data-large="'+(large?1:0)+'" aria-expanded="false" aria-label="'+esc("“"+sTitle(s)+"”"+t("moreReadAria"))+'">'+t("moreRead")+'</button>';
+    html+='<button type="button" class="morebtn" data-more="'+s.id+'" data-large="'+(large?1:0)+'" aria-expanded="'+open+'" aria-label="'+esc("“"+sTitle(s)+"”"+(open?t("lessShowAria"):t("moreReadAria")))+'">'+(open?t("lessShow"):t("moreRead"))+'</button>';
   return html;
 }
 function card(s,large,i,featured){
@@ -1227,6 +1268,7 @@ document.addEventListener("click",function(e){
     var art=more.closest("article.card"),sum=art?art.querySelector(".summary"):null;
     if(mstory&&sum){
       var expanded=more.getAttribute("aria-expanded")==="true";
+      if(expanded)delete expandedStories[mid];else expandedStories[mid]=true;
       sum.textContent=expanded?previewBn(sSummary(mstory),more.getAttribute("data-large")==="1")
                                :String(sSummary(mstory)||"").trim();
       more.setAttribute("aria-expanded",String(!expanded));
@@ -1270,8 +1312,13 @@ document.addEventListener("click",function(e){
   }
   var like=e.target.closest("[data-like]");
   if(like){
-    var id=like.getAttribute("data-like");liked[id]=!liked[id];
+    var id=like.getAttribute("data-like");
+    if(liked[id])delete liked[id];else liked[id]=true;
+    saveLiked();
     var story=null;STORIES.forEach(function(x){if(String(x.id)===String(id))story=x});
+    /* Keep a liked live story in the device cache so it is still
+       there, in the liked list, on the next visit. */
+    if(liked[id]&&story&&story.ts)saveLiveCache([story]);
     var btns=document.querySelectorAll('[data-like="'+id+'"]');
     for(var bi=0;bi<btns.length;bi++){
       btns[bi].classList.toggle("on",!!liked[id]);
@@ -1292,9 +1339,23 @@ document.addEventListener("click",function(e){
 });
 var searchTimer=null;
 document.getElementById("q").addEventListener("input",function(){clearTimeout(searchTimer);searchTimer=setTimeout(renderSearch,140)});
-document.getElementById("q-clear").addEventListener("click",function(){clearTimeout(searchTimer);document.getElementById("q").value="";renderSearch()});
+document.getElementById("q-clear").addEventListener("click",function(){clearTimeout(searchTimer);var q=document.getElementById("q");q.value="";renderSearch();q.focus()});
+var clearLikedArmed=false,clearLikedTimer=null;
 document.getElementById("clear-liked").addEventListener("click",function(){
-  liked={};renderHome();renderSearch();renderLiked();
+  var btn=this;
+  if(!clearLikedArmed){
+    clearLikedArmed=true;btn.classList.add("armed");
+    btn.textContent=t("clearLikedArmBtn");
+    clearTimeout(clearLikedTimer);
+    clearLikedTimer=setTimeout(function(){
+      clearLikedArmed=false;btn.classList.remove("armed");
+      btn.textContent=t("clearLikedBtn");
+    },5000);
+    return;
+  }
+  clearTimeout(clearLikedTimer);clearLikedArmed=false;btn.classList.remove("armed");
+  btn.textContent=t("clearLikedBtn");
+  liked={};saveLiked();renderHome();renderSearch();renderLiked();
   document.getElementById("notice").textContent=t("clearLikedDone");
 });
 var dataSaver=false, saverAuto=false;
@@ -1321,6 +1382,9 @@ bindSwitch("sw-calm","calm");
 bindSwitch("sw-saver","saver",function(on){
   dataSaver=on;saverAuto=false;
   document.getElementById("saver-note").textContent=t("saverDesc");
+  /* Card photos are skipped entirely in saver mode, so the lists
+     re-render to drop them (or bring them back when saver goes off). */
+  renderHome();renderSearch();renderLiked();
   showToast(on?t("saverOnToast"):t("saverOffToast"));
 });
 /* Slow or metered connection reported by the browser: start light. */
@@ -1357,7 +1421,7 @@ document.getElementById("reset-settings").addEventListener("click",function(){
   setSwitch("sw-large","large",false);
   setSwitch("sw-calm","calm",false);
   setSwitch("sw-saver","saver",false);saverAuto=false;document.getElementById("saver-note").textContent=t("saverDesc");
-  dataSaver=false;
+  dataSaver=false;renderHome();renderSearch();renderLiked();
   notice.textContent=t("resetDoneNote");
   showToast(t("resetDoneToast"));
 });
@@ -1620,7 +1684,7 @@ function fetchFeed(feed){
   var attempts=[
     function(){
       var via="https://api.rss2json.com/v1/api.json?count="+(dataSaver?20:50)+"&rss_url="+encodeURIComponent(feed.url);
-      return fetchT(via,5000,{cache:"no-store"}).then(function(r){
+      return fetchT(via,3500,{cache:"no-store"}).then(function(r){
         if(!r.ok)throw new Error(r.status);return r.json();
       }).then(function(d){
         if(!d||d.status!=="ok"||!d.items||!d.items.length)throw new Error("empty feed");
@@ -1632,8 +1696,8 @@ function fetchFeed(feed){
     }
   ];
   if(feed.direct)attempts.push(function(){return feedFromXml(feed.url,feed,4000)});
-  attempts.push(function(){return feedFromXml("https://corsproxy.link/?url="+encodeURIComponent(feed.url),feed,4000)});
-  if(!feed.light)attempts.push(function(){return feedFromXml("https://api.allorigins.win/raw?url="+encodeURIComponent(feed.url),feed,3500)});
+  attempts.push(function(){return feedFromXml("https://corsproxy.link/?url="+encodeURIComponent(feed.url),feed,3000)});
+  if(!feed.light)attempts.push(function(){return feedFromXml("https://api.allorigins.win/raw?url="+encodeURIComponent(feed.url),feed,3000)});
   /* Fallbacks start on failure — or, if a route is merely slow, after a
      1.2s hedge, so one hanging endpoint cannot eat the 5s budget.
      First success wins. (NASA's payload is large, so it is not hedged;
@@ -1710,6 +1774,36 @@ function goodText(t,target,minRatio){
 function translateChunk(q,minRatio,sl,tl){
   q=String(q||"").trim();
   if(!q)return Promise.reject(new Error("empty chunk"));
+  /* Long text (a full card description, especially Bangla where every
+     character triples in the request URL) is split into sentence
+     pieces and translated piece by piece, so no route rejects or
+     truncates it for length. A piece that still fails is skipped
+     rather than losing the whole field. */
+  if(q.length>360){
+    var parts=q.match(/[^।.!?]+[।.!?]+["'”’)]*\s*|[^।.!?]+$/g)||[q];
+    var chunks=[],cur="";
+    parts.forEach(function(part){
+      if(cur&&(cur.length+part.length>340)){chunks.push(cur.trim());cur=""}
+      cur+=part;
+      while(cur.length>340){chunks.push(cur.slice(0,340).trim());cur=cur.slice(340)}
+    });
+    if(cur.trim())chunks.push(cur.trim());
+    var done=[],chain=Promise.resolve();
+    chunks.forEach(function(chunk){
+      chain=chain.then(function(){
+        return translateChunkOnce(chunk,minRatio,sl,tl).then(function(out){done.push(out)},function(){});
+      });
+    });
+    return chain.then(function(){
+      if(!done.length)throw new Error("long translation failed");
+      return done.join(" ");
+    });
+  }
+  return translateChunkOnce(q,minRatio,sl,tl);
+}
+function translateChunkOnce(q,minRatio,sl,tl){
+  q=String(q||"").trim();
+  if(!q)return Promise.reject(new Error("empty chunk"));
   /* Alternate which Google route goes first so neither quota is hammered;
      MyMemory (small free quota) is always the last resort. */
   var first=(trSeq++)%2,order=[TR_ROUTES[first],TR_ROUTES[1-first],TR_ROUTES[2]];
@@ -1779,7 +1873,21 @@ function translateDesc(desc){
     return done.join(" ");
   });
 }
+function liveStory(c,titleBn,summaryBn){
+  var cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
+  return {id:hashId(c.link),ts:c.when||0,
+    titleBn:titleBn||"",summaryBn:summaryBn||"",
+    titleEn:c.title,summaryEn:detailDesc(c.desc),
+    lessonBn:LESSONS[cat],lessonEn:LESSONS_EN[cat],category:cat,
+    placeBn:null,placeEn:null,
+    sourceName:c.feed.name,sourceNameEn:SOURCE_EN[c.feed.name]||c.feed.name,
+    sourceUrl:c.link,imageUrl:c.image||null};
+}
 function translateItem(c){
+  /* Reading in English, a feed story already is in English: it lands
+     at once, with no translation wait or rate limit in the way. Its
+     Bangla fields fill in on demand if the reader switches. */
+  if(isEn())return Promise.resolve(liveStory(c,"",""));
   /* Per-item isolation with partial success: if the summary will not
      translate, the story still lands with its Bangla headline; if the
      headline fails, one is derived from the translated summary. Only a
@@ -1807,17 +1915,10 @@ function translateItem(c){
        its original English, and Bangla is filled in on demand later. */
     return {titleBn:"",descBn:""};
   }).then(function(tr){
-    var cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
     var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
     var summary=tr.descBn?fix(tr.descBn)
       :(tr.titleBn?fix(tr.titleBn)+STR.bn.summaryFallback:"");
-    return {id:hashId(c.link),ts:c.when||0,
-      titleBn:tr.titleBn?fix(tr.titleBn):"",summaryBn:summary,
-      titleEn:c.title,summaryEn:descText,
-      lessonBn:LESSONS[cat],lessonEn:LESSONS_EN[cat],category:cat,
-      placeBn:null,placeEn:null,
-      sourceName:c.feed.name,sourceNameEn:SOURCE_EN[c.feed.name]||c.feed.name,
-      sourceUrl:c.link,imageUrl:c.image||null};
+    return liveStory(c,tr.titleBn?fix(tr.titleBn):"",summary);
   });
 }
 function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
@@ -1866,26 +1967,14 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
       return translateChunk(c.title,0.25).then(function(t){return {c:c,titleBn:t}},tryNext);
     }
     return sleep(1500).then(tryNext).then(function(res){
-      var c=res.c,titleBn=res.titleBn,cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
+      var c=res.c,titleBn=res.titleBn;
       var fix=function(t){return bn(t).replace(/\bAI\b/g,"এআই")};
-      insert({id:hashId(c.link),ts:c.when||0,titleBn:fix(titleBn),
-        summaryBn:fix(titleBn)+STR.bn.summaryFallback,
-        titleEn:c.title,summaryEn:detailDesc(c.desc),
-        lessonBn:LESSONS[cat],lessonEn:LESSONS_EN[cat],category:cat,
-        placeBn:null,placeEn:null,
-        sourceName:c.feed.name,sourceNameEn:SOURCE_EN[c.feed.name]||c.feed.name,
-        sourceUrl:c.link,imageUrl:c.image||null},0);
+      insert(liveStory(c,fix(titleBn),fix(titleBn)+STR.bn.summaryFallback),0);
       return state;
     },function(){
       /* Even the headline would not translate: land the best story in
          its original English rather than ending the refresh empty. */
-      var c=tries[0].c,cat=c.funny?"মজার খবর":categoryOf(c.title+" "+c.desc.slice(0,440));
-      insert({id:hashId(c.link),ts:c.when||0,titleBn:"",summaryBn:"",
-        titleEn:c.title,summaryEn:detailDesc(c.desc),
-        lessonBn:LESSONS[cat],lessonEn:LESSONS_EN[cat],category:cat,
-        placeBn:null,placeEn:null,
-        sourceName:c.feed.name,sourceNameEn:SOURCE_EN[c.feed.name]||c.feed.name,
-        sourceUrl:c.link,imageUrl:c.image||null},0);
+      insert(liveStory(tries[0].c,"",""),0);
       return state;
     });
   });
@@ -1898,12 +1987,12 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
    Cards translate as they scroll near the screen, two at a time,
    and the result is cached on the device and swapped into the card
    in place — so the whole feed is never translated in one burst. */
-var transQueue=[],transActive=0,transQueued={},transFailed={};
+var transQueue=[],transActive=0,transQueued={},transFailed={},transTries={};
 function enqueueTranslate(s){
   if(!needsLang(s)||!navigator.onLine)return;
   var key=s.id+"|"+LANG;
   if(transQueued[key])return;
-  if(transFailed[key]&&Date.now()-transFailed[key]<45000)return;
+  if(transFailed[key]&&Date.now()-transFailed[key]<15000)return;
   transQueued[key]=1;
   transQueue.push(s);
   pumpTranslate();
@@ -1911,12 +2000,18 @@ function enqueueTranslate(s){
 function pumpTranslate(){
   while(transActive<2&&transQueue.length){
     (function(s){
-      var key=s.id+"|"+LANG;
+      var key=s.id+"|"+LANG,langAtStart=LANG;
       transActive++;
       translateStoryFields(s).then(function(){
-        delete transQueued[key];delete transFailed[key];
+        delete transQueued[key];delete transFailed[key];delete transTries[key];
       },function(){
         delete transQueued[key];transFailed[key]=Date.now();
+        /* Never leave a card stuck on "translating…": retry a few
+           times on its own while it still needs this language. */
+        transTries[key]=(transTries[key]||0)+1;
+        if(transTries[key]<=4)setTimeout(function(){
+          if(LANG===langAtStart&&needsLang(s))enqueueTranslate(s);
+        },16000);
       }).then(function(){
         transActive--;pumpTranslate();
       });
@@ -1932,13 +2027,15 @@ function translateStoryFields(s){
       ["placeBn","placeEn",0],["sourceName","sourceNameEn",0]];
   var missing=spec.filter(function(f){return !s[f[0]]&&s[f[1]]});
   if(!missing.length)return Promise.resolve();
-  /* Short fields together, long fields together: two calls per card,
-     with the separator kept intact by the translation routes. If a
-     route mangles the separator, fall back to one field at a time. */
+  /* Short fields together in one call, with the separator kept intact
+     by the translation routes (falling back to one field at a time if
+     a route mangles it). Long fields go one at a time so the chunker
+     above can split them by sentence. */
   var groups=[
-    missing.filter(function(f){return f[0].indexOf("summary")!==0&&f[0].indexOf("lesson")!==0}),
-    missing.filter(function(f){return f[0].indexOf("summary")===0||f[0].indexOf("lesson")===0})
-  ].filter(function(g){return g.length});
+    missing.filter(function(f){return f[0].indexOf("summary")!==0&&f[0].indexOf("lesson")!==0})
+  ].concat(missing.filter(function(f){
+    return f[0].indexOf("summary")===0||f[0].indexOf("lesson")===0;
+  }).map(function(f){return [f]})).filter(function(g){return g.length});
   function accept(field,text){
     text=String(text||"").trim();
     if(!text)return false;
@@ -1999,6 +2096,11 @@ function updateCardDom(s){
 }
 var cardObserver=null;
 function observeCards(){
+  /* Photos already in the browser cache show at once after a
+     re-render instead of fading in again from blank. */
+  var imgs=document.querySelectorAll(".card-img img");
+  for(var ii=0;ii<imgs.length;ii++)
+    if(imgs[ii].complete&&imgs[ii].naturalWidth)imgs[ii].classList.add("loaded");
   var nodes=document.querySelectorAll("article.card[data-story]");
   if(!nodes.length)return;
   if(!window.IntersectionObserver){
@@ -2035,7 +2137,12 @@ function fetchEdition(){
     .then(function(html){
       var m=html.match(/var STORIES=(\[[\s\S]*?\]);\s*var BN=/);
       if(!m)return [];
-      return JSON.parse(m[1]).filter(function(s){return s&&(s.titleBn||s.titleEn)&&s.sourceUrl});
+      return JSON.parse(m[1]).filter(function(s){
+        return s&&(s.titleBn||s.titleEn)&&/^https?:\/\//i.test(s.sourceUrl||"");
+      }).map(function(s){
+        if(KNOWN_CATS.indexOf(s.category)<0)s.category="বিজ্ঞান";
+        return s;
+      });
     }).catch(function(){return []});
 }
 /* Header date and last-updated time are always computed live in
@@ -2113,7 +2220,8 @@ function loadLiveCache(){
   var have={},cached=[];
   STORIES.forEach(function(st){have[normUrl(st.sourceUrl)]=1});
   cur.forEach(function(st){
-    if(!st||(!st.titleBn&&!st.titleEn)||(!st.summaryBn&&!st.summaryEn)||!st.sourceUrl||!st.category)return;
+    if(!st||(!st.titleBn&&!st.titleEn)||(!st.summaryBn&&!st.summaryEn)||!/^https?:\/\//i.test(st.sourceUrl||""))return;
+    if(KNOWN_CATS.indexOf(st.category)<0)st.category="বিজ্ঞান";
     var k=normUrl(st.sourceUrl);if(have[k])return;have[k]=1;cached.push(st);
   });
   if(!cached.length)return;
@@ -2199,6 +2307,7 @@ function checkForUpdate(manual,force,announce){
      content without blocking it, and toast the count when new stories
      arrive — but never yank the scroll or toast a failure on entry. */
   if(manual||announce)setCollecting(true);
+  setPull(0); /* page springs back at once; only the pill stays while collecting */
   var have={},haveStory={};
   STORIES.forEach(function(s){have[normUrl(s.sourceUrl)]=1;haveStory[normUrl(s.sourceUrl)]=s});
   var mainCap=dataSaver?3:7, funnyCap=dataSaver?2:5;
@@ -2221,17 +2330,39 @@ function checkForUpdate(manual,force,announce){
     extWindow=(extWindow+2)%Math.max(1,slowFeeds.length);
     activeFeeds=FEEDS.filter(function(f){return !f.ext||f.freq||extPick[f.url]});
   }
+  /* Core and funny feeds go first; the rest follow. Fetches run a few
+     at a time instead of nineteen at once — one shared feed-reader
+     burst that size earns rate limits and slow, empty refreshes. */
+  activeFeeds=activeFeeds.slice().sort(function(a,b){
+    function pri(f){return f.saver?0:f.funny?1:!f.ext?2:f.freq?3:4}
+    return pri(a)-pri(b);
+  });
   var feedResults=activeFeeds.map(function(){return {ok:false,items:[]}});
-  var feedJobs=activeFeeds.map(function(feed,i){
-    return fetchFeed(feed).then(function(items){feedResults[i]={ok:true,items:items};markUpdated()},
-      function(){feedResults[i]={ok:false,items:[]}});
+  var feedsDone=new Promise(function(resolve){
+    var nextFeed=0,activeCount=0;
+    function launchFeeds(){
+      while(activeCount<8&&nextFeed<activeFeeds.length){
+        (function(i){
+          activeCount++;
+          fetchFeed(activeFeeds[i]).then(function(items){
+            feedResults[i]={ok:true,items:items};markUpdated();
+          },function(){feedResults[i]={ok:false,items:[]}}).then(function(){
+            activeCount--;
+            if(nextFeed>=activeFeeds.length&&activeCount===0)resolve();
+            else launchFeeds();
+          });
+        })(nextFeed++);
+      }
+      if(!activeFeeds.length)resolve();
+    }
+    launchFeeds();
   });
   var edition=[];
   /* Data saver skips re-downloading this whole page for the edition merge. */
   var editionJob=dataSaver?Promise.resolve():fetchEdition().then(function(e){edition=e},function(){});
-  /* Fastest answers win: proceed with whichever feeds replied within 3.3s
+  /* Fastest answers win: proceed with whichever feeds replied within 3.8s
      instead of letting one slow route hold the whole refresh hostage. */
-  Promise.race([Promise.all(feedJobs.concat([editionJob])),sleep(3300)]).then(function(){
+  Promise.race([Promise.all([feedsDone,editionJob]),sleep(3800)]).then(function(){
     var feedsOk=feedResults.filter(function(r){return r.ok}).length;
     /* Stories already on the page without a photo get one backfilled
        when a feed/edition copy of the same story carries an image. */
@@ -2255,7 +2386,7 @@ function checkForUpdate(manual,force,announce){
       r.items.forEach(function(it){
         var link=String(it.link||"").trim(),key=normUrl(link);
         if(link&&have[key])backfillImage(key,it.image);
-        if(!link||have[key]||inFlight[key])return;
+        if(!/^https?:\/\//i.test(link)||have[key]||inFlight[key])return;
         var title=cleanText(it.title,""),desc=cleanText(it.description,title),lead=desc.slice(0,440);
         if(title.length<15||desc.length<40)return;
         var when=Date.parse(it.pubDate)||now;
@@ -2297,17 +2428,27 @@ function checkForUpdate(manual,force,announce){
        at most 3 per feed, skipping near-duplicate headlines. Extra picks mean
        a failed translation never leaves the refresh empty-handed. */
     var picked=[],perFeed={};
+    function titleWords(title){
+      return String(title||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+        .filter(function(w){return w.length>2&&"the and for with from that this will have".indexOf(w)<0});
+    }
+    /* The same story from a second outlet (different link, near-same
+       headline) must not land twice beside the copy already shown. */
+    var existingWords=STORIES.map(function(s){return titleWords(s.titleEn)})
+      .filter(function(w){return w.length>=4});
     function pickedCount(funny){return picked.filter(function(c){return !!c.funny===funny}).length}
     function pickFrom(minScore,funny,cap){
       candidates.forEach(function(c){
         var feedKey=c.feed.name+(c.funny?"|f":"");
         if(pickedCount(funny)>=cap||!!c.funny!==funny||c.picked||c.score<minScore||(perFeed[feedKey]||0)>=4)return;
-        var words=c.title.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
-          .filter(function(w){return w.length>2&&"the and for with from that this will have".indexOf(w)<0});
+        var words=titleWords(c.title);
         var dup=picked.some(function(p){
           var shared=words.filter(function(w){return p.words.indexOf(w)>=0}).length;
           return shared/Math.max(1,Math.min(words.length,p.words.length))>=0.6;
-        });
+        })||(words.length>=4&&existingWords.some(function(pw){
+          var shared=words.filter(function(w){return pw.indexOf(w)>=0}).length;
+          return shared/Math.max(1,Math.min(words.length,pw.length))>=0.75;
+        }));
         if(!dup){c.words=words;c.picked=true;perFeed[feedKey]=(perFeed[feedKey]||0)+1;picked.push(c)}
       });
     }
@@ -2319,7 +2460,7 @@ function checkForUpdate(manual,force,announce){
     picked.sort(function(a,b){return b.when-a.when||b.score-a.score});
     /* Edition stories land at once; feed picks are translated gently and
        inserted one by one as each finishes. Feedback (toast) lands by
-       ~4.8s from the pull with whatever has arrived; the rest keep
+       ~5.2s from the pull with whatever has arrived; the rest keep
        arriving in the background and a final toast reports the total. */
     var feedbackWanted=manual||manualWanted;manualWanted=false;
     var editionAdded=prependStories(editionNew);
@@ -2339,7 +2480,7 @@ function checkForUpdate(manual,force,announce){
         window.scrollTo({top:0,behavior:document.body.classList.contains("calm")?"auto":"smooth"});
       }
     }
-    var deadlineMs=Math.max(1500,startedAt+4800-Date.now());
+    var deadlineMs=Math.max(1500,startedAt+5200-Date.now());
     var run=translatePicks(picked,mainCap,funnyCap,dataSaver?2:3,deadlineMs,function(story,pos){
       insertStories([story],editionAdded+pos);
     });
