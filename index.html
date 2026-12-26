@@ -47,6 +47,8 @@
    for the choice. The animation itself plays on the first visit only. */
 try{
   var savedLang=window.localStorage?localStorage.getItem("obak-prithibi-lang-v1"):null;
+  var savedDesign=window.localStorage?localStorage.getItem("obak-prithibi-design-v1"):null;
+  document.documentElement.setAttribute("data-design",["golden","cosmic","editorial","nature","neon","minimal"].indexOf(savedDesign)>=0?savedDesign:"golden");
   if(savedLang==="en"){document.documentElement.className+=" lang-en";document.documentElement.lang="en"}
   else if(savedLang!=="bn")document.documentElement.className+=" lang-pending";
   if(window.localStorage&&localStorage.getItem("obak-prithibi-intro-seen")==="1")document.documentElement.className+=" intro-seen";
@@ -146,6 +148,20 @@ h2.sec.funny-sec{color:#5eead4}
 .lesson{margin-top:1rem;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08);border-radius:16px;padding:.75rem 1rem}
 .lesson b{color:#5eead4;font-size:.92rem;display:flex;gap:.4rem;align-items:center}
 .lesson p{color:#e6fff9;margin:.25rem 0 0;line-height:1.65}
+/* Daily number + math fact: two separate cards under the hero. The
+   number changes every Dhaka day; the math card starts on the day's
+   fact and its button cycles through the rest. */
+#math-daily{margin-top:1.25rem}
+article.card.math-card{contain-intrinsic-block-size:auto 430px}
+.big-num{font-size:3.1rem;line-height:1.2;margin:.55rem 0 0;overflow-wrap:anywhere}
+.big-num.long{font-size:2.15rem}
+.math-card h3{margin-top:.55rem}
+.formula{margin-top:1rem;border:1px solid rgba(212,175,55,.4);background:rgba(13,18,36,.55);border-radius:14px;padding:.65rem .9rem;color:#ffe9a8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1rem;line-height:1.55;overflow-wrap:anywhere;direction:ltr;text-align:left}
+.math-foot{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+.math-next{margin-top:0}
+.math-count{color:var(--dim);font-size:.92rem;font-weight:600}
+html[data-design]:not([data-design="golden"]) .formula{background:var(--d-chip);color:var(--d-accent);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .math-count{color:var(--d-muted)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
 .react{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.35rem .85rem;border:1px solid rgba(212,175,55,.45);background:rgba(13,18,36,.55);color:#efe3c2;font-weight:600;font-size:1rem;line-height:1.2}
 .react .cnt{font-size:.9rem;color:#f9e29c}
@@ -303,6 +319,113 @@ body.lang-lock{overflow:hidden}
 .lang-seg button.active{background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;border-color:transparent}
 .translating{display:inline-flex;align-items:center;gap:.4rem;margin-top:.85rem;border-radius:999px;padding:.25rem .8rem;font-size:.88rem;font-weight:600;color:#f9e29c;border:1px solid rgba(212,175,55,.45);background:rgba(13,18,36,.55);align-self:flex-start}
 .translating i{width:8px;height:8px;border-radius:50%;background:#f5c542;animation:pop 1s ease-in-out infinite alternate}
+
+/* ---- Design demos: six live looks, switchable in one tap ----
+   Golden Glass is the original; the other five restyle layout,
+   typography and components through the --d-* variables below.
+   The choice is saved on this device (see DESIGN_KEY in the script). */
+html[data-design="golden"]{--d-accent:#f5c542}
+#design-demo{margin-top:1.25rem;border-radius:28px;padding:1.25rem}
+#design-demo h2{color:#f9e29c;font-size:1.45rem;margin:0;display:flex;gap:.5rem;align-items:center}
+#design-demo .design-sub{color:#efe3c2;line-height:1.65;margin:.5rem 0 0}
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:1rem}
+@media(min-width:640px){.design-grid{grid-template-columns:1fr 1fr 1fr}}
+.demo-card{text-align:left;border-radius:20px;padding:.7rem;background:rgba(140,140,160,.1);border:2px solid transparent;color:inherit;display:flex;flex-direction:column;gap:.5rem;min-height:0}
+.demo-card.active{border-color:var(--d-accent,#f5c542);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.demo-prev{display:flex;flex-direction:column;gap:6px;height:88px;border-radius:14px;padding:10px;overflow:hidden;background:var(--pv-bg);border:1px solid var(--pv-border,transparent)}
+.pv-hero{display:block;height:28px;border-radius:var(--pv-r,10px);background:var(--pv-hero)}
+.pv-line{display:block;height:7px;width:88%;border-radius:99px;background:var(--pv-line);opacity:.75}
+.pv-line.short{width:62%}
+.pv-row{display:flex;gap:6px;align-items:center;margin-top:auto}
+.pv-chip{display:block;width:34px;height:14px;border-radius:99px;background:var(--pv-accent)}
+.pv-chip.alt{background:var(--pv-line);opacity:.55}
+.pv-dot{display:block;width:14px;height:14px;border-radius:50%;background:var(--pv-accent);margin-left:auto}
+.pv-golden{--pv-bg:#0b0e1a;--pv-hero:linear-gradient(120deg,#3a2c07,#d4af37 60%,#7a5b06);--pv-line:#c3b28c;--pv-accent:#f5c542;--pv-border:rgba(212,175,55,.5)}
+.pv-cosmic{--pv-bg:#050b24;--pv-hero:linear-gradient(120deg,#0ea5e9,#1d4ed8 60%,#312e81);--pv-line:#7ea6e0;--pv-accent:#38bdf8;--pv-r:14px;--pv-border:rgba(56,189,248,.45)}
+.pv-editorial{--pv-bg:#f7f2e7;--pv-hero:#fffdf7;--pv-line:#8a7f68;--pv-accent:#b91c1c;--pv-r:3px;--pv-border:#ddd2bd}
+.pv-editorial .pv-hero{border-top:5px solid #1a1712;border-bottom:1px solid #ddd2bd}
+.pv-nature{--pv-bg:#e9f5e9;--pv-hero:linear-gradient(120deg,#bbf7d0,#4ade80);--pv-line:#7fae8a;--pv-accent:#15803d;--pv-r:16px 16px 16px 4px;--pv-border:#bfe0c4}
+.pv-neon{--pv-bg:#070312;--pv-hero:linear-gradient(120deg,#22d3ee,#a855f7 55%,#ec4899);--pv-line:#8b7bb8;--pv-accent:#e879f9;--pv-r:10px;--pv-border:rgba(232,121,249,.55)}
+.pv-minimal{--pv-bg:#f8fafc;--pv-hero:#ffffff;--pv-line:#b6c2d2;--pv-accent:#2563eb;--pv-r:8px;--pv-border:#e2e8f0}
+.demo-name{font-weight:700;font-size:1.02rem;line-height:1.35}
+.demo-desc{font-size:.86rem;line-height:1.5;opacity:.78;flex:1}
+.demo-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.demo-try{font-weight:700;font-size:.9rem;color:var(--d-accent,#f5c542)}
+.demo-now{display:none;font-size:.8rem;font-weight:700;border-radius:99px;padding:.15rem .6rem;background:var(--d-accent,#f5c542);color:#1c1503}
+.demo-card.active .demo-now{display:inline-block}
+.demo-card.active .demo-try{display:none}
+#design-current{font-weight:700}
+.design-jump-btn{margin-left:.5rem}
+@media(max-width:560px){.design-jump-btn{margin-left:0;margin-top:.6rem}}
+/* Theme variables */
+html[data-design="cosmic"]{--d-bg:radial-gradient(1000px 600px at 85% -10%,rgba(56,189,248,.22),transparent 60%),radial-gradient(900px 700px at -15% 30%,rgba(29,78,216,.4),transparent 60%),#050b24;--d-ink:#eaf2ff;--d-soft:#d3e2fa;--d-muted:#a8bce0;--d-accent:#38bdf8;--d-accent-ink:#04121f;--d-card:rgba(13,27,62,.86);--d-chip:#122452;--d-border:rgba(56,189,248,.38);--d-hero:linear-gradient(120deg,rgba(5,20,52,.88),rgba(14,60,120,.55) 60%,rgba(56,189,248,.18));--d-title:linear-gradient(100deg,#bae6fd,#38bdf8 50%,#818cf8);--d-radius:28px;--d-shadow:0 16px 38px rgba(0,0,0,.45);--d-lesson-bg:rgba(45,212,191,.12);--d-lesson-ink:#5eead4;--d-funny-bg:rgba(45,212,191,.14);--d-funny-ink:#99f6e4;--d-nav:rgba(8,20,48,.92);--d-pill:linear-gradient(180deg,#7dd3fc,#0284c7);--d-pill-ink:#04121f;--d-earth-opacity:.9;--d-earth-filter:hue-rotate(18deg) saturate(1.25);--d-shade:linear-gradient(180deg,rgba(5,11,36,.4),rgba(5,11,36,.72) 55%,rgba(5,11,36,.88))}
+html[data-design="editorial"]{--d-bg:#f7f2e7;--d-ink:#1a1712;--d-soft:#3d372c;--d-muted:#6b6252;--d-accent:#b91c1c;--d-accent-ink:#ffffff;--d-card:#fffdf7;--d-chip:#efe7d6;--d-border:#ddd2bd;--d-hero:#fffdf7;--d-title:linear-gradient(100deg,#1a1712,#1a1712);--d-radius:6px;--d-shadow:0 2px 12px rgba(60,45,20,.1);--d-lesson-bg:#eef4e8;--d-lesson-ink:#3f6212;--d-funny-bg:#e6f4f1;--d-funny-ink:#0f766e;--d-nav:#fffdf7;--d-pill:#b91c1c;--d-pill-ink:#ffffff;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
+html[data-design="nature"]{--d-bg:linear-gradient(180deg,#e9f5e9,#f7fbf0 55%,#eef7ee);--d-ink:#17351f;--d-soft:#2c4a34;--d-muted:#55705c;--d-accent:#15803d;--d-accent-ink:#ffffff;--d-card:#ffffff;--d-chip:#e2f2e2;--d-border:#bfe0c4;--d-hero:linear-gradient(120deg,#ffffff,#dcf2dc 65%,#bbf7d0);--d-title:linear-gradient(100deg,#14532d,#16a34a 60%,#65a30d);--d-radius:30px;--d-shadow:0 12px 30px rgba(21,101,52,.14);--d-lesson-bg:#e8f7e8;--d-lesson-ink:#166534;--d-funny-bg:#e0f2fe;--d-funny-ink:#0369a1;--d-nav:rgba(255,255,255,.94);--d-pill:linear-gradient(180deg,#22c55e,#15803d);--d-pill-ink:#ffffff;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
+html[data-design="neon"]{--d-bg:radial-gradient(1000px 620px at 85% -10%,rgba(168,85,247,.3),transparent 60%),radial-gradient(900px 700px at -15% 35%,rgba(236,72,153,.18),transparent 60%),#070312;--d-ink:#f5efff;--d-soft:#e2d7fb;--d-muted:#b8a8d9;--d-accent:#e879f9;--d-accent-ink:#2a0633;--d-card:rgba(20,10,46,.9);--d-chip:#22104a;--d-border:rgba(232,121,249,.45);--d-hero:linear-gradient(120deg,rgba(24,6,54,.92),rgba(88,28,135,.55) 60%,rgba(190,24,93,.35));--d-title:linear-gradient(100deg,#22d3ee,#a855f7 55%,#ec4899);--d-radius:18px;--d-shadow:0 0 0 1px rgba(232,121,249,.12),0 14px 36px rgba(88,28,135,.45);--d-lesson-bg:rgba(34,211,238,.12);--d-lesson-ink:#67e8f9;--d-funny-bg:rgba(34,211,238,.14);--d-funny-ink:#a5f3fc;--d-nav:rgba(14,6,34,.94);--d-pill:linear-gradient(90deg,#a855f7,#ec4899);--d-pill-ink:#ffffff;--d-earth-opacity:.32;--d-earth-filter:hue-rotate(45deg) saturate(1.5);--d-shade:linear-gradient(180deg,rgba(7,3,18,.55),rgba(7,3,18,.8) 55%,rgba(7,3,18,.92))}
+html[data-design="minimal"]{--d-bg:#f8fafc;--d-ink:#0f172a;--d-soft:#334155;--d-muted:#64748b;--d-accent:#2563eb;--d-accent-ink:#ffffff;--d-card:#ffffff;--d-chip:#eef2f7;--d-border:#e2e8f0;--d-hero:#ffffff;--d-title:linear-gradient(100deg,#0f172a,#0f172a);--d-radius:16px;--d-shadow:0 4px 18px rgba(15,23,42,.07);--d-lesson-bg:#eff6ff;--d-lesson-ink:#1d4ed8;--d-funny-bg:#ecfdf5;--d-funny-ink:#047857;--d-nav:rgba(255,255,255,.96);--d-pill:#dbeafe;--d-pill-ink:#1e3a8a;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
+/* Generic themed restyle (every demo except the original golden) */
+html[data-design]:not([data-design="golden"]) body{background:var(--d-bg);color:var(--d-ink)}
+html[data-design]:not([data-design="golden"]) #earth-bg img{opacity:var(--d-earth-opacity);filter:var(--d-earth-filter)}
+html[data-design]:not([data-design="golden"]) #earth-bg .earth-shade{background:var(--d-shade)}
+html[data-design]:not([data-design="golden"]) body.saver #earth-bg img{opacity:calc(var(--d-earth-opacity)*.5)}
+html[data-design]:not([data-design="golden"]) .glass,html[data-design]:not([data-design="golden"]) article.card,html[data-design]:not([data-design="golden"]) .panel,html[data-design]:not([data-design="golden"]) .empty,html[data-design]:not([data-design="golden"]) .searchbox{background:var(--d-card);border-color:var(--d-border);box-shadow:var(--d-shadow);color:var(--d-ink)}
+html[data-design]:not([data-design="golden"]) article.card,html[data-design]:not([data-design="golden"]) .panel,html[data-design]:not([data-design="golden"]) .empty,html[data-design]:not([data-design="golden"]) .hero,html[data-design]:not([data-design="golden"]) #design-demo{border-radius:var(--d-radius)}
+html[data-design]:not([data-design="golden"]) .hero{background:var(--d-hero)}
+html[data-design]:not([data-design="golden"]) .gold-text{background:var(--d-title);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-design]:not([data-design="golden"]) .kicker,html[data-design]:not([data-design="golden"]) h2.sec,html[data-design]:not([data-design="golden"]) .dayhead h2,html[data-design]:not([data-design="golden"]) .source,html[data-design]:not([data-design="golden"]) .morebtn,html[data-design]:not([data-design="golden"]) .clearbtn,html[data-design]:not([data-design="golden"]) #design-demo h2{color:var(--d-accent)!important}
+html[data-design]:not([data-design="golden"]) .lead,html[data-design]:not([data-design="golden"]) .summary,html[data-design]:not([data-design="golden"]) .lesson p,html[data-design]:not([data-design="golden"]) #design-demo .design-sub{color:var(--d-soft)}
+html[data-design]:not([data-design="golden"]) .meta,html[data-design]:not([data-design="golden"]) .place,html[data-design]:not([data-design="golden"]) footer,html[data-design]:not([data-design="golden"]) .row .txt p,html[data-design]:not([data-design="golden"]) .dayhead span{color:var(--d-muted)}
+html[data-design]:not([data-design="golden"]) h2.sec,html[data-design]:not([data-design="golden"]) .dayhead,html[data-design]:not([data-design="golden"]) footer,html[data-design]:not([data-design="golden"]) .view>p.meta,html[data-design]:not([data-design="golden"]) .view>label.meta{text-shadow:none}
+html[data-design]:not([data-design="golden"]) .card h3,html[data-design]:not([data-design="golden"]) .row .txt b,html[data-design]:not([data-design="golden"]) .empty h3{color:var(--d-ink)}
+html[data-design]:not([data-design="golden"]) .gold-rule{background:linear-gradient(90deg,transparent,var(--d-accent),transparent)}
+html[data-design]:not([data-design="golden"]) .brand .logo{border-color:var(--d-accent);box-shadow:var(--d-shadow)}
+html[data-design]:not([data-design="golden"]) .chip{background:var(--d-chip);color:var(--d-ink);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .chip.active,html[data-design]:not([data-design="golden"]) .goldbtn,html[data-design]:not([data-design="golden"]) .feat-badge,html[data-design]:not([data-design="golden"]) .lang-seg button.active,html[data-design]:not([data-design="golden"]) .react.on,html[data-design]:not([data-design="golden"]) #pull-ind.ready{background:var(--d-accent);color:var(--d-accent-ink);border-color:transparent}
+html[data-design]:not([data-design="golden"]) .react.on .cnt{color:var(--d-accent-ink)}
+html[data-design]:not([data-design="golden"]) .cat{background:var(--d-chip);color:var(--d-accent);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .cat.funny{background:var(--d-funny-bg);color:var(--d-funny-ink);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) h2.sec.funny-sec{color:var(--d-funny-ink)!important}
+html[data-design]:not([data-design="golden"]) .heart{color:var(--d-accent);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .heart.on svg{fill:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .lesson{background:var(--d-lesson-bg);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .lesson b{color:var(--d-lesson-ink)}
+html[data-design]:not([data-design="golden"]) .react,html[data-design]:not([data-design="golden"]) .sharebtn,html[data-design]:not([data-design="golden"]) .tg-btn,html[data-design]:not([data-design="golden"]) .streak,html[data-design]:not([data-design="golden"]) .lang-seg button{background:var(--d-chip);color:var(--d-ink);border-color:var(--d-border);box-shadow:none}
+html[data-design]:not([data-design="golden"]) .react .cnt{color:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .sharebtn svg,html[data-design]:not([data-design="golden"]) .tg-btn svg{color:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .card-img{border-color:var(--d-border);background:var(--d-chip)}
+html[data-design]:not([data-design="golden"]) .searchbox{color:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .searchbox input{color:var(--d-ink)}
+html[data-design]:not([data-design="golden"]) .searchbox input::placeholder{color:var(--d-muted)}
+html[data-design]:not([data-design="golden"]) .row+.row{border-top-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .switch{background:var(--d-chip);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .switch[aria-checked="true"]{background:var(--d-accent);border-color:transparent}
+html[data-design]:not([data-design="golden"]) nav.bottom .bar{background:var(--d-nav);border:1px solid var(--d-border);box-shadow:var(--d-shadow)}
+html[data-design]:not([data-design="golden"]) nav.bottom .pill{background:var(--d-pill);border-color:transparent;box-shadow:var(--d-shadow)}
+html[data-design]:not([data-design="golden"]) nav.bottom button{color:var(--d-muted)}
+html[data-design]:not([data-design="golden"]) nav.bottom button.active{color:var(--d-pill-ink)}
+html[data-design]:not([data-design="golden"]) #toast,html[data-design]:not([data-design="golden"]) #pull-ind{background:var(--d-card);color:var(--d-ink);border-color:var(--d-border)}
+html[data-design]:not([data-design="golden"]) .demo-now{color:var(--d-accent-ink)}
+html[data-design]:not([data-design="golden"]) .panel b.font-display{color:var(--d-ink)!important}
+/* Per-demo layout & typography character */
+html[data-design="cosmic"] .font-display,html[data-design="neon"] .font-display,html[data-design="minimal"] .font-display{font-family:"Hind Siliguri",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+html[data-design="cosmic"] .hero .inner{text-align:center}
+html[data-design="cosmic"] .brand{flex-direction:column;gap:.6rem}
+html[data-design="cosmic"] .lead,html[data-design="cosmic"] .meta{margin-left:auto;margin-right:auto}
+html[data-design="cosmic"] .filters{justify-content:center}
+html[data-design="cosmic"] .grid{gap:1.25rem}
+html[data-design="editorial"] .hero{border-top:6px solid var(--d-ink)}
+html[data-design="editorial"] .brand .logo{border-radius:6px}
+html[data-design="editorial"] article.card{border-top:4px solid var(--d-ink)}
+html[data-design="editorial"] .chip,html[data-design="editorial"] .cat,html[data-design="editorial"] .lesson,html[data-design="editorial"] .card-img{border-radius:4px}
+html[data-design="editorial"] nav.bottom .bar,html[data-design="editorial"] nav.bottom .pill,html[data-design="editorial"] nav.bottom button{border-radius:6px}
+html[data-design="editorial"] .kicker{letter-spacing:.06em}
+html[data-design="nature"] article.card,html[data-design="nature"] .hero{border-radius:32px 32px 32px 10px}
+html[data-design="nature"] .brand .logo{border-width:3px}
+html[data-design="neon"] .kicker{letter-spacing:.16em;text-transform:uppercase}
+html[data-design="neon"] .chip,html[data-design="neon"] .cat,html[data-design="neon"] .react,html[data-design="neon"] .sharebtn{border-radius:12px}
+html[data-design="minimal"] .hero{box-shadow:none}
+html[data-design="minimal"] h1{font-size:2.3rem}
+@media(min-width:640px){html[data-design="minimal"] h1{font-size:2.9rem}}
 </style>
 </head>
 <body>
@@ -362,9 +485,27 @@ body.lang-lock{overflow:hidden}
       <p class="meta" id="meta-count"></p>
       <p class="meta" id="meta-updated">সর্বশেষ হালনাগাদ: আনা হচ্ছে…</p>
       <p class="streak" id="streak" hidden></p><br/>
-      <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a>
+      <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><button type="button" class="tg-btn design-jump-btn" id="design-jump">✦ <span id="design-jump-text">নতুন ডিজাইন ডেমো দেখো</span> ↓</button>
     </div>
   </header>
+  <section id="math-daily" aria-label="আজকের অবাক সংখ্যা ও গণিতের অবাক তথ্য">
+    <div class="grid">
+      <article class="card glass math-card rise" id="number-card"><p class="summary">আজকের অবাক সংখ্যা আনা হচ্ছে…</p></article>
+      <article class="card glass math-card rise" id="math-card" style="--d:80ms"><p class="summary">গণিতের অবাক তথ্য আনা হচ্ছে…</p></article>
+    </div>
+  </section>
+  <section id="design-demo" class="glass rise" aria-label="নতুন ডিজাইন ডেমো">
+    <h2 class="font-display" id="design-title">✦ নতুন ডিজাইন ডেমো</h2>
+    <p class="design-sub" id="design-sub">ছয়টা ডিজাইন সাজিয়ে দিলাম। যেকোনোটায় চাপ দিলেই পুরো ওয়েবসাইট সঙ্গে সঙ্গে সেই লুকে বদলে যাবে — স্ক্রল করে কার্ড আর নিচের বারটাও দেখে নাও। যেটা সবচেয়ে ভালো লাগবে, সেটাই রেখে দাও; এই ডিভাইসে সেভ থাকবে।</p>
+    <div class="design-grid">
+      <button type="button" class="demo-card" data-design-choice="golden" aria-pressed="false"><span class="demo-prev pv-golden" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">সোনালি কাচ</span><span class="demo-desc">এখনকার ডিজাইন — সোনালি আভা, কাচের কার্ড আর পেছনে পৃথিবী</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      <button type="button" class="demo-card" data-design-choice="cosmic" aria-pressed="false"><span class="demo-prev pv-cosmic" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">নীল মহাকাশ</span><span class="demo-desc">গভীর নীল আকাশ, তারার আভা, মাঝখানে সাজানো বড় হিরো</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      <button type="button" class="demo-card" data-design-choice="editorial" aria-pressed="false"><span class="demo-prev pv-editorial" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">পত্রিকা</span><span class="demo-desc">সাদা কাগজে কালো কালি আর লাল ছোঁয়া — খবরের কাগজের মতো</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      <button type="button" class="demo-card" data-design-choice="nature" aria-pressed="false"><span class="demo-prev pv-nature" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">প্রকৃতি</span><span class="demo-desc">হালকা সবুজ, নরম গোল কার্ড — শান্ত আর সতেজ</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      <button type="button" class="demo-card" data-design-choice="neon" aria-pressed="false"><span class="demo-prev pv-neon" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">নিয়ন রাত</span><span class="demo-desc">কালো পটভূমিতে বেগুনি-গোলাপি নিয়ন ঝলক, আধুনিক লুক</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      <button type="button" class="demo-card" data-design-choice="minimal" aria-pressed="false"><span class="demo-prev pv-minimal" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">মিনিমাল সাদা</span><span class="demo-desc">পরিষ্কার সাদা, হালকা ছায়া — পড়তে সবচেয়ে সহজ</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
+      </div>
+  </section>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
   <div id="home-list"></div>
   <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা ও ওয়্যার্ড থেকে।</p></footer>
@@ -395,6 +536,12 @@ body.lang-lock{overflow:hidden}
         <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
         <button type="button" data-lang="en" aria-pressed="false">English</button>
       </div></div>
+  </div>
+  <div class="panel glass" style="padding:1.25rem">
+    <b class="font-display" id="design-set-title" style="color:#fff6dd;font-size:1.1rem">ওয়েবসাইটের ডিজাইন</b>
+    <p class="meta" id="design-set-desc">ছয়টা ডিজাইন ডেমো থেকে পছন্দেরটা বেছে নাও — সঙ্গে সঙ্গে পুরো সাইট বদলে যাবে আর এই ডিভাইসে সেভ থাকবে।</p>
+    <p class="meta"><span id="design-current-label">এখন চলছে:</span> <span id="design-current">সোনালি কাচ</span></p>
+    <button type="button" class="goldbtn" id="design-set-btn">ডিজাইন ডেমো দেখো</button>
   </div>
   <div class="panel glass">
     <div class="row"><div class="txt"><b id="set-large-t">বড় লেখা</b><p id="set-large-d">সব লেখা একটু বড় করে দেখাবে</p></div>
@@ -489,6 +636,12 @@ bn:{
  likedTitle:"পছন্দের পোস্ট",likedIntro:"কোনো ঘটনায় হৃদয়ের বোতামে চাপ দিলেই সেটা এখানে জমা থাকে।",
  settingsTitle:"সেটিংস",langSetTitle:"ভাষা",
  langSetDesc:"পুরো সাইট কোন ভাষায় দেখাবে — সঙ্গে সঙ্গে বদলে যাবে, আর এই ডিভাইসে সেভ থাকবে",
+ designTitle:"✦ নতুন ডিজাইন ডেমো",designJump:"নতুন ডিজাইন ডেমো দেখো",
+ designSub:"ছয়টা ডিজাইন সাজিয়ে দিলাম। যেকোনোটায় চাপ দিলেই পুরো ওয়েবসাইট সঙ্গে সঙ্গে সেই লুকে বদলে যাবে — স্ক্রল করে কার্ড আর নিচের বারটাও দেখে নাও। যেটা সবচেয়ে ভালো লাগবে, সেটাই রেখে দাও; এই ডিভাইসে সেভ থাকবে।",
+ designTry:"এটা দেখো →",designNow:"✓ এখন চলছে",designToast:"ডিজাইন বদলে গেছে: ",
+ designSetTitle:"ওয়েবসাইটের ডিজাইন",
+ designSetDesc:"ছয়টা ডিজাইন ডেমো থেকে পছন্দেরটা বেছে নাও — সঙ্গে সঙ্গে পুরো সাইট বদলে যাবে আর এই ডিভাইসে সেভ থাকবে।",
+ designCurrentLabel:"এখন চলছে:",designSetBtn:"ডিজাইন ডেমো দেখো",designAria:" ডিজাইনটা পুরো সাইটে দেখো",
  largeText:"বড় লেখা",largeDesc:"সব লেখা একটু বড় করে দেখাবে",
  calmText:"শান্ত অ্যানিমেশন",calmDesc:"নড়াচড়া আর ঝলকানি বন্ধ রাখবে",
  saverText:"ডেটা সেভার",
@@ -517,6 +670,9 @@ bn:{
  funnyIntro:"হাসির সত্যি খবর — প্রতিটির সঙ্গে আসল সূত্রের লিংক। উপর থেকে টানলেই নতুন মজার খবর আসবে।",
  moreFunny:"আরও মজার খবর",catEmpty:"এই বিষয়ে এখনো কোনো ঘটনা আসেনি।",
  featuredTitle:"★ আজকের সেরা ঘটনা",featuredNote:" — প্রতিদিন নতুন একটা সেরা ঘটনা সবার উপরে।",
+ numBadge:"∑ আজকের সংখ্যা",numTitle:"আজকের অবাক সংখ্যা",numNote:"প্রতিদিন নতুন একটা সংখ্যা আর তার অবাক করা বৈশিষ্ট্য — কাল আবার বদলে যাবে।",
+ mathBadge:"π গণিত",mathTitle:"গণিতের অবাক তথ্য",mathNote:"প্রতিদিন নতুন একটা তথ্য — বোতাম টিপলে আরও অবাক তথ্য দেখতে পাবে।",
+ mathNext:"আরেকটা অবাক তথ্য দেখাও ↻",mathCount1:"তথ্য ",mathCount2:" / ",mathAria:"আজকের অবাক সংখ্যা ও গণিতের অবাক তথ্য",
  newestTitle:"✦ সবচেয়ে নতুন ঘটনা",moreToday:"আজকের আরও ঘটনা",
  funnyFeedNote:"হাসির সত্যি খবর, আলাদা ফিডে — উপরের ‘মজার খবর’ বোতামে চাপ দিলে শুধু এগুলোই দেখবে।",
  searchHint:"উপরে একটা শব্দ লিখো — শিরোনাম, বিবরণ, বিষয় আর জায়গা মিলিয়ে খুঁজে দেবো।",
@@ -557,6 +713,12 @@ en:{
  likedTitle:"Liked posts",likedIntro:"Tap the heart on any story and it will be saved here.",
  settingsTitle:"Settings",langSetTitle:"Language",
  langSetDesc:"The language for the whole site — it changes at once and stays saved on this device",
+ designTitle:"✦ New design demos",designJump:"See the new design demos",
+ designSub:"Here are six designs to try. Tap any one and the whole website changes to that look at once — scroll down to see the cards and the bottom bar too. Keep the one you like best; it stays saved on this device.",
+ designTry:"Try this →",designNow:"✓ Now showing",designToast:"Design changed: ",
+ designSetTitle:"Website design",
+ designSetDesc:"Pick your favourite from the six design demos — the whole site changes at once and stays saved on this device.",
+ designCurrentLabel:"Now showing:",designSetBtn:"See the design demos",designAria:" — preview this design on the whole site",
  largeText:"Large text",largeDesc:"Makes all the text a little bigger",
  calmText:"Calm animation",calmDesc:"Stops movement and flashing",
  saverText:"Data saver",
@@ -585,6 +747,9 @@ en:{
  funnyIntro:"True stories that make you laugh — each with a link to the real source. Pull from the top for new funny news.",
  moreFunny:"More funny news",catEmpty:"No stories on this topic yet.",
  featuredTitle:"★ Today's best story",featuredNote:" — a new top story every day.",
+ numBadge:"∑ Today's number",numTitle:"Today's amazing number",numNote:"A new number and its amazing property every day — it changes again tomorrow.",
+ mathBadge:"π Maths",mathTitle:"Amazing maths facts",mathNote:"A new fact every day — tap the button for even more amazing facts.",
+ mathNext:"Show another amazing fact ↻",mathCount1:"Fact ",mathCount2:" / ",mathAria:"Today's amazing number and amazing maths facts",
  newestTitle:"✦ Newest story",moreToday:"More stories today",
  funnyFeedNote:"Funny true stories, in their own feed — tap the ‘Funny News’ button above to see only these.",
  searchHint:"Type a word above — I'll search titles, descriptions, topics and places.",
@@ -722,6 +887,11 @@ function applyStaticLang(){
   setText("liked-title",t("likedTitle"));setText("liked-intro",t("likedIntro"));
   setText("settings-title",t("settingsTitle"));
   setText("lang-set-title",t("langSetTitle"));setText("lang-set-desc",t("langSetDesc"));
+  setText("design-title",t("designTitle"));setText("design-sub",t("designSub"));
+  setText("design-jump-text",t("designJump"));
+  setText("design-set-title",t("designSetTitle"));setText("design-set-desc",t("designSetDesc"));
+  setText("design-current-label",t("designCurrentLabel"));setText("design-set-btn",t("designSetBtn"));
+  if(typeof renderDesign==="function")renderDesign();
   setText("set-large-t",t("largeText"));setText("set-large-d",t("largeDesc"));
   setText("set-calm-t",t("calmText"));setText("set-calm-d",t("calmDesc"));
   setText("set-saver-t",t("saverText"));
@@ -782,6 +952,7 @@ function applyLang(){
   });
   updateStreak();updateHeaderDate();renderMetaUpdated();setBanner();
   if(!updating)pullTxt.textContent=t("pullMore");
+  renderMathDaily();
   renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
   if(lbStory&&!document.getElementById("lightbox").hidden)openLightbox(lbStory,true);
   observeCards();
@@ -819,6 +990,68 @@ document.getElementById("lang-chooser").addEventListener("keydown",function(e){
   var first=btns[0],last=btns[btns.length-1];
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+
+
+/* ---- Design demos: six live looks for the whole site ----
+   Tapping a demo card restyles everything at once (hero, cards,
+   bottom bar, settings) and saves the choice on this device, so
+   the favourite look is still there on the next visit. */
+var DESIGN_KEY="obak-prithibi-design-v1";
+var DESIGNS={
+ golden:{bn:["সোনালি কাচ","এখনকার ডিজাইন — সোনালি আভা, কাচের কার্ড আর পেছনে পৃথিবী"],en:["Golden Glass","The current design — golden glow, glass cards and Earth behind everything"],theme:"#0b0e1a",scheme:"dark"},
+ cosmic:{bn:["নীল মহাকাশ","গভীর নীল আকাশ, তারার আভা, মাঝখানে সাজানো বড় হিরো"],en:["Cosmic Blue","Deep blue sky, starlight glow and a centred hero"],theme:"#050b24",scheme:"dark"},
+ editorial:{bn:["পত্রিকা","সাদা কাগজে কালো কালি আর লাল ছোঁয়া — খবরের কাগজের মতো"],en:["Newspaper","Black ink and a touch of red on paper white — like a printed newspaper"],theme:"#f7f2e7",scheme:"light"},
+ nature:{bn:["প্রকৃতি","হালকা সবুজ, নরম গোল কার্ড — শান্ত আর সতেজ"],en:["Nature Fresh","Soft greens and rounded cards — calm and fresh"],theme:"#e9f5e9",scheme:"light"},
+ neon:{bn:["নিয়ন রাত","কালো পটভূমিতে বেগুনি-গোলাপি নিয়ন ঝলক, আধুনিক লুক"],en:["Neon Night","Purple-pink neon glow on black — a modern night look"],theme:"#070312",scheme:"dark"},
+ minimal:{bn:["মিনিমাল সাদা","পরিষ্কার সাদা, হালকা ছায়া — পড়তে সবচেয়ে সহজ"],en:["Clean Minimal","Clean white and soft shadows — the easiest to read"],theme:"#ffffff",scheme:"light"}
+};
+var DESIGN=document.documentElement.getAttribute("data-design");
+if(!DESIGNS[DESIGN])DESIGN="golden";
+function designName(k){return DESIGNS[k][isEn()?"en":"bn"][0]}
+function renderDesign(){
+  document.documentElement.setAttribute("data-design",DESIGN);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",DESIGNS[DESIGN].theme);
+  var scheme=document.querySelector('meta[name="color-scheme"]');
+  if(scheme)scheme.setAttribute("content",DESIGNS[DESIGN].scheme);
+  var cards=document.querySelectorAll("[data-design-choice]");
+  for(var i=0;i<cards.length;i++){
+    var k=cards[i].getAttribute("data-design-choice"),d=DESIGNS[k];
+    if(!d)continue;
+    var nm=cards[i].querySelector(".demo-name"),ds=cards[i].querySelector(".demo-desc");
+    var tr=cards[i].querySelector(".demo-try"),nw=cards[i].querySelector(".demo-now");
+    if(nm)nm.textContent=d[isEn()?"en":"bn"][0];
+    if(ds)ds.textContent=d[isEn()?"en":"bn"][1];
+    if(tr)tr.textContent=t("designTry");
+    if(nw)nw.textContent=t("designNow");
+    cards[i].classList.toggle("active",k===DESIGN);
+    cards[i].setAttribute("aria-pressed",String(k===DESIGN));
+    cards[i].setAttribute("aria-label",designName(k)+t("designAria"));
+  }
+  setText("design-current",designName(DESIGN));
+  var st=document.getElementById("design-set-title");
+  if(st)st.style.color=(DESIGNS[DESIGN].scheme==="light")?"#17351f":"";
+}
+function applyDesign(k,announce){
+  if(!DESIGNS[k])return;
+  DESIGN=k;
+  try{localStorage.setItem(DESIGN_KEY,k)}catch(e){}
+  renderDesign();
+  if(announce)showToast(t("designToast")+designName(k));
+}
+function scrollToDesignDemo(){
+  var el=document.getElementById("design-demo");
+  if(el)el.scrollIntoView({behavior:document.body.classList.contains("calm")?"auto":"smooth",block:"start"});
+}
+document.addEventListener("click",function(e){
+  var card=e.target.closest&&e.target.closest("[data-design-choice]");
+  if(card){applyDesign(card.getAttribute("data-design-choice"),true);return}
+  if(e.target.closest&&e.target.closest("#design-jump")){scrollToDesignDemo();return}
+  if(e.target.closest&&e.target.closest("#design-set-btn")){
+    go("home");
+    setTimeout(scrollToDesignDemo,document.body.classList.contains("calm")?60:450);
+  }
 });
 
 /* Reactions (😲 / ❤️) live on this device only: one tap adds yours,
@@ -872,6 +1105,121 @@ function dailyFeatured(){
   for(i=0;i<key.length;i++)h=((h<<5)-h+key.charCodeAt(i))|0;
   return pool[Math.abs(h)%pool.length];
 }
+/* আজকের অবাক সংখ্যা + গণিতের অবাক তথ্য: two separate cards under the
+   hero. Both rotate by the Dhaka date (same for every visitor that
+   day, new one tomorrow); the math card's button cycles through the
+   other facts in this visit. Entries: [display, titleBn, bodyBn,
+   formula, titleEn, bodyEn] for numbers, [titleBn, bodyBn, formula,
+   titleEn, bodyEn] for math facts. */
+var DAILY_NUMBERS=[
+["6174","কাপরেকার ধ্রুবক","যেকোনো চার অঙ্কের সংখ্যা নাও (সব অঙ্ক এক না হলেই হলো)। অঙ্কগুলো বড় থেকে ছোট আর ছোট থেকে বড় সাজিয়ে বিয়োগ করতে থাকো — সাত ধাপের মধ্যেই পৌঁছে যাবে ৬১৭৪-এ, তারপর আর নড়বে না!","3524: 5432 − 2345 = 3087 → 8730 − 0378 = 8352 → 8532 − 2358 = 6174","The Kaprekar constant","Take any four-digit number (not all digits the same). Arrange its digits biggest-to-smallest and smallest-to-biggest and subtract, again and again — within seven steps you always land on 6174, and then it never moves!"],
+["142857","ঘূর্ণায়মান সংখ্যা","এই সংখ্যাকে ২, ৩, ৪, ৫ বা ৬ দিয়ে গুণ করলে অঙ্কগুলো শুধু জায়গা বদলে ঘুরে আসে, নতুন কোনো অঙ্ক আসে না। আর ৭ দিয়ে গুণ করলেই সব হয়ে যায় ৯!","142857 × 2 = 285714 · × 3 = 428571 · × 7 = 999999","The rotating number","Multiply this number by 2, 3, 4, 5 or 6 and the same digits just rotate into new places — no new digit ever appears. Multiply by 7 and it all turns into 9s!"],
+["1729","রামানুজনের ট্যাক্সি সংখ্যা","গণিতবিদ রামানুজন অসুস্থ অবস্থায় এই সংখ্যাটা দেখেই বলেছিলেন, এটাই সবচেয়ে ছোট সংখ্যা যাকে দুইভাবে দুটি ঘনসংখ্যার যোগফল হিসেবে লেখা যায়।","1729 = 1³ + 12³ = 9³ + 10³","Ramanujan's taxi number","The mathematician Ramanujan, ill in hospital, saw this number and instantly said it is the smallest number that can be written as a sum of two cubes in two different ways."],
+["0","শূন্যের ক্ষমতা","শূন্য যোগ করলে সংখ্যা বদলায় না, কিন্তু শূন্য দিয়ে গুণ করলেই সব শূন্য হয়ে যায়। আর শূন্য দিয়ে ভাগ করা যায় না — ওটা গণিতে ‘অসংজ্ঞায়িত’।","n + 0 = n · n × 0 = 0 · n ÷ 0 = undefined","The power of zero","Adding zero changes nothing, but multiplying by zero turns everything into zero. And dividing by zero is impossible — in maths it is ‘undefined’."],
+["73","শেলডনের প্রিয় মৌলিক সংখ্যা","৭৩ হলো ২১তম মৌলিক সংখ্যা। উল্টে লিখলে ৩৭, সেটা ১২তম মৌলিক সংখ্যা — আর ৭ × ৩ = ২১! সংখ্যাটা নিজেই নিজের পরিচয় দিয়ে দেয়।","73 = 21st prime · 37 = 12th prime · 7 × 3 = 21","Sheldon's favourite prime","73 is the 21st prime number. Reversed it is 37, the 12th prime — and 7 × 3 = 21! The number describes itself."],
+["1089","উল্টো-বিয়োগের জাদু","তিন অঙ্কের যেকোনো সংখ্যা নাও, যার প্রথম আর শেষ অঙ্ক আলাদা। উল্টে লিখে বিয়োগ করো, তারপর ফলটাকে উল্টে যোগ করো — উত্তর সবসময় ১০৮৯!","732 − 237 = 495 · 495 + 594 = 1089","The reverse-and-subtract magic","Take any three-digit number whose first and last digits differ. Reverse it and subtract, then reverse the answer and add — the result is always 1089!"],
+["9","নয়ের অঙ্ক-জাদু","৯ দিয়ে যেকোনো সংখ্যাকে গুণ করলে গুণফলের অঙ্কগুলো যোগ করলেই আবার ৯ পাওয়া যায় (দরকার হলে বারবার যোগ করো)। তাই ৯ দিয়ে ভাগ যায় কিনা, অঙ্ক যোগ করেই বোঝা যায়!","9 × 7 = 63 → 6 + 3 = 9 · 9 × 123 = 1107 → 1 + 1 + 0 + 7 = 9","The digit magic of nine","Multiply any number by 9 and the digits of the answer always add up to 9 (keep adding if needed). That is why you can test divisibility by 9 just by adding digits!"],
+["π","পাই — শেষ হয় না কখনো","বৃত্তের পরিধিকে ব্যাস দিয়ে ভাগ করলেই পাই পাওয়া যায়, বৃত্ত যত বড়ই হোক। এর দশমিকের পরের অঙ্ক কখনো শেষ হয় না, কোনো প্যাটার্নও ফিরে আসে না — কোটি কোটি অঙ্ক হিসাব করা হয়েছে!","π ≈ 3.1415926535… · C = π × d","Pi — it never ends","Divide a circle's circumference by its diameter and you get pi, however big the circle. Its decimal digits never end and never settle into a repeating pattern — trillions have been calculated!"],
+["153","নিজের অঙ্কের ঘনফল","১৫৩-এর প্রতিটি অঙ্ককে ঘন করে যোগ করলেই আবার ১৫৩ ফিরে আসে! এমন সংখ্যাকে বলে আর্মস্ট্রং সংখ্যা, আর তিন অঙ্কের মধ্যে এমন আছে মাত্র চারটি।","1³ + 5³ + 3³ = 1 + 125 + 27 = 153","The cube of its own digits","Cube each digit of 153 and add them up, and 153 itself comes back! Such numbers are called Armstrong numbers, and there are only four with three digits."],
+["37","সাঁইত্রিশের সারি","৩৭-কে ৩-এর গুণিতক দিয়ে গুণ করলেই একই অঙ্ক তিনবার করে সাজানো সংখ্যা পাওয়া যায় — ১১১, ২২২, ৩৩৩… একদম ৯৯৯ পর্যন্ত!","37 × 3 = 111 · 37 × 6 = 222 · 37 × 27 = 999","The thirty-seven rows","Multiply 37 by a multiple of 3 and you get the same digit three times — 111, 222, 333… all the way to 999!"],
+["6","নিখুঁত সংখ্যা","৬-এর ভাজকগুলো (১, ২, ৩) যোগ করলেও ৬, গুণ করলেও ৬! নিজের ভাজকের যোগফলের সমান সংখ্যাকে বলে নিখুঁত বা পারফেক্ট সংখ্যা — ৬-ই সবচেয়ে ছোট।","1 + 2 + 3 = 6 · 1 × 2 × 3 = 6","A perfect number","The divisors of 6 (1, 2 and 3) add up to 6 and also multiply to 6! A number equal to the sum of its own divisors is called perfect — and 6 is the smallest."],
+["2520","সবার সঙ্গে মিলে যায়","১ থেকে ১০ পর্যন্ত প্রতিটি সংখ্যা দিয়েই ২৫২০-কে নিঃশেষে ভাগ করা যায়। এতগুলো সংখ্যার সবার গুণিতক হওয়া সবচেয়ে ছোট সংখ্যা এটাই!","2520 ÷ 1, 2, 3, …, 10 → no remainder","Divisible by everyone","2520 can be divided exactly by every number from 1 to 10. It is the smallest number that is a multiple of all of them!"],
+["89","ভগ্নাংশের ভেতরে ফিবোনাচ্চি","১-কে ৮৯ দিয়ে ভাগ করলে দশমিকের পরে ফিবোনাচ্চি ধারার সংখ্যাগুলোই পরপর আসতে থাকে — ০, ১, ১, ২, ৩, ৫… তারপর অঙ্কগুলো গায়ে গায়ে লেগে মিশে যায়!","1 ÷ 89 = 0.011235955056…","Fibonacci inside a fraction","Divide 1 by 89 and the decimal digits spell out the Fibonacci sequence — 0, 1, 1, 2, 3, 5… until the digits start overlapping into each other!"],
+["φ","সোনালি অনুপাত","ফাই এমন এক সংখ্যা, যার বর্গ করলে পাওয়া যায় নিজের সঙ্গে ১ যোগ করা সংখ্যাটাই। ফিবোনাচ্চি ধারার পরপর দুটি সংখ্যার অনুপাত ক্রমেই এই সংখ্যার দিকে এগিয়ে যায়।","φ ≈ 1.618 · φ² = φ + 1 · 1 ÷ φ = φ − 1","The golden ratio","Phi is a number whose square equals itself plus one. The ratio of neighbouring Fibonacci numbers gets closer and closer to it."],
+["2025","বছরটাই একটা বর্গসংখ্যা","২০২৫ শুধু একটা বছর নয় — এটা ৪৫-এর বর্গ, আবার ২০ আর ২৫ জোড়া লাগিয়েও পাওয়া যায়। এমনকি ১ থেকে ৯ পর্যন্ত সংখ্যার ঘনফলের যোগফলও ২০২৫!","(20 + 25)² = 45² = 2025 = 1³ + 2³ + … + 9³","A year that is a square","2025 is not just a year — it is 45 squared, and even splitting it as 20 and 25 gives that. The cubes of 1 to 9 also add up to 2025!"],
+["2","একমাত্র জোড় মৌলিক সংখ্যা","সব জোড় সংখ্যাই ২ দিয়ে ভাগ যায়, তাই মৌলিক হতে পারে একমাত্র ২ নিজেই। আবার ২ + ২, ২ × ২ আর ২-এর বর্গ — তিনটেরই উত্তর ৪!","2 + 2 = 2 × 2 = 2² = 4","The only even prime","Every even number divides by 2, so the only even prime can be 2 itself. And 2 + 2, 2 × 2 and 2 squared all give the same answer: 4!"],
+["28","আরেকটা নিখুঁত সংখ্যা","২৮-এর নিজেকে বাদে সব ভাজক যোগ করলেই আবার ২৮ পাওয়া যায়। এমন নিখুঁত সংখ্যা খুবই বিরল — পরেরটা ৪৯৬, তারপরেরটা ৮১২৮!","1 + 2 + 4 + 7 + 14 = 28","Another perfect number","Add up all the divisors of 28 except itself and you get 28 again. Perfect numbers are very rare — the next is 496, then 8128!"],
+["12345679","আট ছাড়া সারি","১ থেকে ৯ পর্যন্ত অঙ্ক সাজানো, শুধু ৮ নেই। এই সংখ্যাকে ৯ দিয়ে গুণ করলেই নয়টা ১ পাশাপাশি বসে যায়!","12345679 × 9 = 111111111 · × 18 = 222222222","The row without eight","The digits 1 to 9 in order, with only the 8 missing. Multiply it by 9 and nine 1s line up side by side!"],
+["e","প্রাকৃতিক বৃদ্ধির সংখ্যা","ব্যাংকে সুদ যত ঘন ঘন যোগ হবে, টাকা তত বাড়বে — কিন্তু একটা সীমা আছে, আর সেই সীমাতেই লুকিয়ে আছে e। জনসংখ্যা, তেজস্ক্রিয় ক্ষয় — প্রকৃতির বাড়া-কমার হিসাবেই e আসে।","e ≈ 2.71828 · e = limit of (1 + 1/n)ⁿ","The number of natural growth","The more often a bank adds interest, the more money grows — but there is a limit, and e hides in that limit. Populations, radioactive decay — e appears wherever nature grows or shrinks."],
+["144","বর্গও, ফিবোনাচ্চিও","১৪৪ হলো ১২-এর বর্গ, আবার ফিবোনাচ্চি ধারারও সদস্য। ১-এর পরে এটাই একমাত্র সংখ্যা যেটা একই সঙ্গে বর্গসংখ্যা আর ফিবোনাচ্চি সংখ্যা!","144 = 12² · …, 89, 144, 233, …","A square and a Fibonacci number","144 is 12 squared and also a member of the Fibonacci sequence. After 1, it is the only number that is both a square and a Fibonacci number!"],
+["1001","তিন মৌলিকের গুণফল","১০০১ = ৭ × ১১ × ১৩। তাই তিন অঙ্কের যেকোনো সংখ্যা দুইবার পাশাপাশি লিখলে (যেমন ২৫৬২৫৬) সেটা ৭, ১১ আর ১৩ — তিনটা দিয়েই ভাগ যাবে!","1001 = 7 × 11 × 13 · 256256 = 256 × 1001","A product of three primes","1001 = 7 × 11 × 13. So any three-digit number written twice (like 256256) can be divided by 7, 11 and 13 — all three!"],
+["64","তিন রূপের সংখ্যা","৬৪ একই সঙ্গে ৮-এর বর্গ, ৪-এর ঘন আর ২-এর ছয় ঘাত। দাবার ছকের ঘরও ৬৪টা — কাকতালীয় হলেও মজার!","64 = 8² = 4³ = 2⁶","A number with three forms","64 is at once 8 squared, 4 cubed and 2 to the power 6. A chessboard also has 64 squares — a fun coincidence!"],
+["9801","ভগ্নাংশে গণনা","১-কে ৯৮০১ দিয়ে ভাগ করলে দশমিকের পরে সংখ্যাগুলো গুনে গুনে আসে — ০১, ০২, ০৩, ০৪… যেন কেউ ধীরে ধীরে গুনছে!","99² = 9801 · 1 ÷ 9801 = 0.000102030405…","Counting inside a fraction","Divide 1 by 9801 and the decimal digits count upwards — 01, 02, 03, 04… as if someone is slowly counting!"],
+["i","কাল্পনিক সংখ্যা, আসল কাজ","কোনো বাস্তব সংখ্যার বর্গ ঋণাত্মক হতে পারে না, তাই গণিতবিদরা বানালেন i, যার বর্গ −১। অবাক ব্যাপার, i-কে i ঘাত দিলে উত্তরটা আবার বাস্তব সংখ্যা!","i² = −1 · iⁱ ≈ 0.2079","An imaginary number with real work","No real number squares to a negative, so mathematicians invented i, whose square is −1. Amazingly, i raised to the power i gives a real number again!"],
+["13","উল্টো বর্গ","১৩-এর বর্গ ১৬৯। সংখ্যাটা উল্টে ৩১ করলে তার বর্গ ৯৬১ — আগের বর্গটারই উল্টো রূপ!","13² = 169 · 31² = 961","The reversed square","13 squared is 169. Reverse the number to 31 and its square is 961 — the reverse of the first square!"],
+["111111111","নয়টা একের পিরামিড","নয়টা ১ পাশাপাশি বসিয়ে বর্গ করলে অঙ্কগুলো ১ থেকে ৯ পর্যন্ত উঠে আবার নেমে আসে — একটা সংখ্যার পিরামিড!","111111111² = 12345678987654321","A pyramid of nine ones","Square nine 1s in a row and the digits climb from 1 to 9 and back down again — a pyramid made of numbers!"],
+["343","অঙ্কের যোগফলের ঘন","৩৪৩-এর অঙ্কগুলো যোগ করলে ১০ নয়, ৭ পাওয়া যায় — আর ৭-এর ঘনফলই ৩৪৩! সংখ্যাটা যেন নিজের অঙ্ক দিয়েই নিজেকে বানিয়েছে।","3 + 4 + 3 = 7 · 7³ = 343","The cube of its digit sum","The digits of 343 add up to 7 — and 7 cubed is exactly 343! The number seems to build itself out of its own digits."],
+["1","না মৌলিক, না যৌগিক","১-কে মৌলিকও ধরা হয় না, যৌগিকও না — ও একাই আলাদা। আর যেকোনো সংখ্যার ঘাত শূন্য হলেই উত্তর ১, সংখ্যাটা যত বড়ই হোক!","n⁰ = 1 (n ≠ 0) · 1 × n = n","Neither prime nor composite","1 counts as neither prime nor composite — it stands alone. And any number raised to the power zero equals 1, however big the number!"],
+["220 · 284","বন্ধু সংখ্যার জুটি","২২০-এর ভাজকগুলো যোগ করলে ২৮৪, আবার ২৮৪-এর ভাজক যোগ করলে ২২০! এমন জুটিকে বলে বন্ধু সংখ্যা — প্রাচীন গ্রিকরাও এদের চিনতেন।","divisors of 220 → 284 · divisors of 284 → 220","A pair of friendly numbers","The divisors of 220 add up to 284, and the divisors of 284 add up to 220! Such pairs are called amicable numbers — the ancient Greeks knew them too."],
+["0.999…","নয়-নয়-নয় মানেই এক","০.৯৯৯… যেখানে ৯ চলতেই থাকে, সেটা আসলে ঠিক ১-এর সমান — একটুও কম নয়! প্রমাণটা দেখো: x ধরলে ১০x − x = ৯, তাই x = ১।","x = 0.999… · 10x − x = 9 · x = 1","Point nine nine nine equals one","0.999… with 9s going on forever is exactly equal to 1 — not a tiny bit less! The proof: call it x, then 10x − x = 9, so x = 1."],
+["7","সাতের ঘূর্ণি ভগ্নাংশ","১-কে ৭ দিয়ে ভাগ করলে ১৪২৮৫৭ অঙ্কগুলোই বারবার ঘুরে আসে। সপ্তাহে সাত দিন, রংধনুতে সাত রং — ৭ যেন সবখানেই আছে!","1 ÷ 7 = 0.142857142857…","The spinning fraction of seven","Divide 1 by 7 and the digits 142857 repeat forever. Seven days in a week, seven colours in a rainbow — 7 seems to be everywhere!"]
+];
+var MATH_FACTS=[
+["জন্মদিনের প্যারাডক্স","মাত্র ২৩ জন মানুষ একসঙ্গে থাকলেই তাদের মধ্যে দুজনের জন্মদিন একই হওয়ার সম্ভাবনা অর্ধেকের বেশি! কারণ মিল খুঁজতে হয় প্রতিটি জুটির মধ্যে — জুটির সংখ্যা ভাবনার চেয়ে অনেক বেশি।","n = 23 → P ≈ 50.7%","The birthday paradox","With just 23 people together, the chance that two of them share a birthday is already over half! That is because every pair can match — and there are far more pairs than you would guess."],
+["পৃথিবী ঘিরে দড়ি","পৃথিবীর চারদিকে শক্ত করে দড়ি বাঁধলে, দড়িটা মাত্র ১ মিটার লম্বা করলেই সারা পৃথিবীজুড়ে প্রায় ১৬ সেন্টিমিটার ফাঁক তৈরি হবে — বলটা যত বড়ই হোক, হিসাবটা একই!","Δr = 1 ÷ (2π) ≈ 0.16 m","A rope around the Earth","Tie a rope tightly around the Earth, then make it just 1 metre longer — a gap of about 16 centimetres opens up all the way around, and the same holds for a ball of any size!"],
+["মন্টি হলের ধাঁধা","তিন দরজার একটার পেছনে পুরস্কার। তুমি একটা বাছলে, উপস্থাপক অন্য একটা খালি দরজা খুলে দিলেন। এখন বদলে নিলে জেতার সম্ভাবনা দ্বিগুণ — তিন ভাগের দুই ভাগ!","switch → 2/3 · stay → 1/3","The Monty Hall puzzle","A prize hides behind one of three doors. You pick one, and the host opens another door that is empty. Switching now doubles your chance of winning — to two out of three!"],
+["কাগজ ভাঁজে চাঁদ","একটা কাগজ ৪২ বার ভাঁজ করা গেলে তার পুরুত্ব পৃথিবী থেকে চাঁদ পর্যন্ত পৌঁছে যেত! প্রতিবার ভাঁজে পুরুত্ব দ্বিগুণ হয় — এই দ্বিগুণ হওয়ার শক্তিই আসল অবাক ব্যাপার।","0.1 mm × 2⁴² ≈ 439,804 km","Folding paper to the Moon","If you could fold a sheet of paper 42 times, its thickness would reach from the Earth to the Moon! Each fold doubles the thickness — that doubling power is the real surprise."],
+["হ্যানয়ের টাওয়ার","৬৪টা চাকতি এক খুঁটি থেকে আরেক খুঁটিতে সরানোর এই খেলায় সবচেয়ে কম চাল লাগবে ২৬৪ − ১ বার। সেকেন্ডে একটা করে চাল দিলেও লাগবে প্রায় ৫৮৫ বিলিয়ন বছর!","moves = 2⁶⁴ − 1","The Tower of Hanoi","Moving 64 discs from one peg to another in this puzzle takes at least 2⁶⁴ − 1 moves. At one move per second, that is about 585 billion years!"],
+["গোলকের ত্রিভুজ","কাগজে ত্রিভুজের তিন কোণের যোগফল ১৮০ ডিগ্রি, কিন্তু পৃথিবীর গায়ে আঁকলে তা বেশি হতে পারে — এমনকি তিনটে কোণই ৯০ ডিগ্রি করে মোট ২৭০ ডিগ্রিও সম্ভব!","90° + 90° + 90° = 270°","A triangle on a sphere","On paper a triangle's angles add to 180 degrees, but drawn on the Earth they can add to more — even three right angles totalling 270 degrees!"],
+["মোবিয়াস ফিতা","কাগজের ফিতা একবার মোচড় দিয়ে দুই মাথা জোড়া দিলে এমন আকার হয়, যার মাত্র একটা পাশ আর একটা কিনারা! আঙুল চালিয়ে গেলে পুরো ফিতা ঘুরে আবার শুরুর জায়গায় ফিরবে।","sides = 1 · edges = 1","The Möbius strip","Give a paper strip one twist and join its ends, and you get a shape with only one side and one edge! Trace it with a finger and you travel the whole strip back to the start."],
+["হিলবার্টের হোটেল","অসীম ঘরের হোটেল পুরো ভরা থাকলেও নতুন অতিথি এলে জায়গা হয় — সবাইকে এক ঘর করে সরিয়ে দিলেই প্রথম ঘরটা খালি! অসীমের হিসাব সাধারণ সংখ্যার মতো নয়।","∞ + 1 = ∞","Hilbert's hotel","A hotel with infinitely many rooms can be completely full and still fit a new guest — move everyone one room along and the first room frees up! Infinity does not behave like ordinary numbers."],
+["মৌলিক সংখ্যা শেষ হয় না","ইউক্লিড দুই হাজার বছর আগেই প্রমাণ করেছিলেন, মৌলিক সংখ্যা অসীম। সবগুলো গুণ করে ১ যোগ করলে এমন সংখ্যা পাওয়া যায়, যাকে আগের কোনো মৌলিক দিয়েই ভাগ করা যায় না — মানে আরও মৌলিক আছেই!","(p₁ × p₂ × … × pₙ) + 1","Primes never run out","Euclid proved over two thousand years ago that there are infinitely many primes. Multiply them all and add 1, and none of the old primes can divide the result — so a new prime must exist!"],
+["গাউসের যোগফল","কথিত আছে, ছোট্ট গাউসকে ১ থেকে ১০০ পর্যন্ত যোগ করতে দেওয়া হলে তিনি জোড়া বানিয়ে মুহূর্তেই উত্তর দিয়েছিলেন — ১ + ১০০, ২ + ৯৯… প্রতিটি জুটির যোগফল ১০১, জুটি মোট ৫০টা!","1 + 2 + … + 100 = 50 × 101 = 5050","Gauss's sum","Young Gauss, the story goes, was asked to add 1 to 100 and answered in moments by pairing numbers — 1 + 100, 2 + 99… each pair makes 101, and there are 50 pairs!"],
+["বেনফোর্ডের সূত্র","নদীর দৈর্ঘ্য, শহরের জনসংখ্যা, বিলের অঙ্ক — এমন আসল তথ্যে প্রথম অঙ্ক ১ হওয়ার সম্ভাবনা প্রায় ৩০ শতাংশ, ৯ হওয়ার মাত্র সাড়ে ৪ শতাংশ! এই সূত্র দিয়ে জাল হিসাবও ধরা হয়।","P(1) = log₁₀2 ≈ 30.1%","Benford's law","In real data like river lengths, city populations and bills, the first digit is 1 about 30 percent of the time, but 9 only about 4.6 percent! The law is even used to catch fake accounts."],
+["চার রঙের মানচিত্র","যেকোনো মানচিত্র রঙ করতে মাত্র চারটা রঙই যথেষ্ট, যাতে পাশাপাশি দুই অঞ্চলের রঙ এক না হয়। এটা প্রমাণ করতে কম্পিউটারের সাহায্য লেগেছিল — গণিতের ইতিহাসে প্রথম!","colours needed ≤ 4","The four-colour map","Any map can be coloured with just four colours so that neighbouring regions never share a colour. Proving it needed a computer's help — a first in the history of maths!"],
+["কোনিগসবার্গের সাত সেতু","এক শহরের সাত সেতু এমনভাবে সাজানো ছিল যে কোনো সেতু দুইবার না পেরিয়ে সবগুলো পার হওয়া অসম্ভব। অয়লার এটা প্রমাণ করতে গিয়েই জন্ম দিলেন গ্রাফ তত্ত্বের — আজকের নেটওয়ার্ক আর ম্যাপের গণিত!","7 bridges · 4 land areas","The seven bridges of Königsberg","A city's seven bridges were arranged so nobody could cross each exactly once. Proving it, Euler created graph theory — the maths behind today's networks and maps!"],
+["কোলাটজের রহস্য","যেকোনো সংখ্যা নাও: জোড় হলে অর্ধেক করো, বিজোড় হলে ৩ দিয়ে গুণ করে ১ যোগ করো। সবসময়ই শেষে ১-এ পৌঁছানো যায় বলে মনে হয় — কিন্তু কেউ এখনো প্রমাণ করতে পারেনি!","even → n ÷ 2 · odd → 3n + 1","The Collatz mystery","Take any number: if even, halve it; if odd, triple it and add 1. It always seems to end at 1 — but nobody has ever proved it!"],
+["গোল্ডবাখের অনুমান","২-এর চেয়ে বড় প্রতিটি জোড় সংখ্যাকে দুটি মৌলিক সংখ্যার যোগফল হিসেবে লেখা যায় বলে মনে হয়। বিশাল সংখ্যা পর্যন্ত যাচাই হয়েছে, তবু প্রায় ৩০০ বছরেও প্রমাণ মেলেনি!","100 = 47 + 53","Goldbach's conjecture","Every even number bigger than 2 seems to be the sum of two primes. It has been checked for enormous numbers, yet in nearly 300 years nobody has proved it!"],
+["ফার্মার শেষ উপপাদ্য","একটা ছোট্ট সমীকরণের কোনো সমাধান নেই — এটা প্রমাণ করতে লেগেছিল প্রায় ৩৫০ বছর! ১৯৯৪ সালে অ্যান্ড্রু ওয়াইলস শেষ পর্যন্ত প্রমাণটা দিলেন।","xⁿ + yⁿ = zⁿ has no solutions for n > 2","Fermat's last theorem","Proving that one small equation has no solutions took about 350 years! Andrew Wiles finally proved it in 1994."],
+["অয়লারের অভেদ","গণিতের পাঁচটা বিখ্যাত ধ্রুবক — e, i, π, ১ আর ০ — একটা ছোট্ট সমীকরণে মিলে গেছে। অনেকের মতে এটাই গণিতের সবচেয়ে সুন্দর সমীকরণ!","e^(iπ) + 1 = 0","Euler's identity","Five famous constants of maths — e, i, π, 1 and 0 — meet in one tiny equation. Many call it the most beautiful equation in mathematics!"],
+["কখ তুষারকণা","এমন আকার বানানো যায় যার কিনারা অসীম লম্বা, অথচ ভেতরের ক্ষেত্রফল সীমিত! প্রতিটি ধাপে কিনারা বাড়তেই থাকে, কিন্তু আকারটা একটা বৃত্তের ভেতরেই আটকে থাকে।","perimeter → ∞ · area stays finite","The Koch snowflake","You can build a shape whose edge is infinitely long, yet whose area stays finite! The edge grows at every step, but the shape stays trapped inside a circle."],
+["করমর্দনের হিসাব","১০ জন মানুষের প্রত্যেকে প্রত্যেকের সঙ্গে একবার হাত মেলালে মোট করমর্দন হবে ৪৫টা — ভাবনার চেয়ে অনেক বেশি! সূত্রটা হলো n(n − ১) ÷ ২।","n(n − 1) ÷ 2 · 10 people → 45","Counting handshakes","If 10 people each shake hands with everyone else once, there are 45 handshakes — far more than you would guess! The formula is n(n − 1) ÷ 2."],
+["তাসের অদলবদল","৫২টা তাস সাজানোর উপায়ের সংখ্যা এত বিশাল যে ভালো করে মেশালে প্রায় নিশ্চিতভাবেই সেই সাজানো ইতিহাসে আর কখনো হয়নি!","52! ≈ 8.1 × 10⁶⁷","Shuffling cards","The number of ways to arrange 52 cards is so huge that a well-shuffled deck has almost certainly never existed before in history!"],
+["সূর্যমুখীর সর্পিল","সূর্যমুখীর বীজের সর্পিল গুনলে প্রায়ই ফিবোনাচ্চি সংখ্যা পাওয়া যায় — একদিকে ৩৪টা, অন্যদিকে ৫৫টা! এভাবে বীজগুলো সবচেয়ে ঘনভাবে সাজানো থাকে।","spirals: 34 · 55 · 89","Sunflower spirals","Count the spirals of seeds in a sunflower and you often get Fibonacci numbers — 34 one way, 55 the other! This packs the seeds as tightly as possible."],
+["মৌচাকের ষড়ভুজ","মৌমাছিরা ষড়ভুজ ঘর বানায়, কারণ সমান জায়গা ভাগ করতে ষড়ভুজেই সবচেয়ে কম দেয়াল লাগে — মানে সবচেয়ে কম মোমে সবচেয়ে বেশি মধু! গণিতবিদরা এটা প্রমাণও করেছেন।","⬡ ⬡ ⬡","The hexagon honeycomb","Bees build hexagonal cells because hexagons divide space using the least wall — the most honey for the least wax! Mathematicians have proved it."],
+["বাঁকা স্লাইডই দ্রুত","দুই বিন্দুর মধ্যে সবচেয়ে দ্রুত গড়িয়ে নামার পথ সরলরেখা নয়, একটা বিশেষ বাঁকা পথ — সাইক্লয়েড। শুরুতে খাড়া নেমে গতি তুলে নেওয়াই জয়ের রহস্য!","t(cycloid) < t(straight line)","The curved slide is faster","The fastest path to slide between two points is not a straight line but a special curve — a cycloid. Dropping steeply at first to gain speed is the secret!"],
+["প্যারাবোলা আর ডিশ","স্যাটেলাইট ডিশের আকার প্যারাবোলা বলে দূর থেকে আসা সব সংকেত প্রতিফলিত হয়ে একটা বিন্দুতেই জমা হয়। একই কারণে গাড়ির হেডলাইটের আলো সোজা সামনে যায়!","y = x² → all rays meet at the focus","Parabolas and dishes","A satellite dish is a parabola, so signals from far away all reflect into a single point. The same trick sends a car headlight's beam straight ahead!"],
+["সুরের গণিত","এক সুরের কম্পাঙ্ক দ্বিগুণ করলেই পাওয়া যায় তার অষ্টক — শুনতে একই সুর, শুধু চড়া। আর ৩ : ২ অনুপাতের সুর দুটো একসঙ্গে সবচেয়ে মধুর শোনায়, পিথাগোরাসই এটা আবিষ্কার করেছিলেন!","octave = 2 : 1 · fifth = 3 : 2","The maths of music","Double a note's frequency and you get its octave — the same note, just higher. And notes in the ratio 3 : 2 sound sweetest together, as Pythagoras discovered!"],
+["মৌলিক সংখ্যায় তালা","দুটি বিশাল মৌলিক সংখ্যা গুণ করা সহজ, কিন্তু গুণফল থেকে আসল দুটো খুঁজে বের করা প্রায় অসম্ভব কঠিন। এই কঠিনতাই ইন্টারনেটে তোমার পাসওয়ার্ড আর ব্যাংকের তথ্য পাহারা দেয়!","p × q = N (easy) · N → p, q (hard)","Locks made of primes","Multiplying two huge primes is easy, but finding them again from the product is almost impossibly hard. That hardness guards your passwords and bank details online!"],
+["ছেঁড়া কিউআর কোড","কিউআর কোডের একটা অংশ ছিঁড়ে বা ঢেকে গেলেও ফোন সেটা পড়তে পারে! ভেতরে বাড়তি গাণিতিক তথ্য লুকানো থাকে, যা দিয়ে হারানো অংশ আবার বানিয়ে নেওয়া যায়।","Reed–Solomon error correction","Torn QR codes","A QR code can be partly torn or covered and your phone still reads it! Extra mathematical information hidden inside rebuilds the missing part."],
+["জিপিএসের গণিত","ফোনের অবস্থান বের করতে অন্তত চারটা উপগ্রহের সংকেত লাগে। উপগ্রহের ঘড়িতে আপেক্ষিকতার হিসাব না মেলালে প্রতিদিন প্রায় ১০ কিলোমিটার ভুল হতো!","≥ 4 satellites · 38 μs per day","The maths of GPS","Finding your phone's position needs signals from at least four satellites. Without relativity corrections to their clocks, positions would drift by about 10 kilometres a day!"],
+["জেনোর অর্ধেক পথ","গন্তব্যের অর্ধেক, তারপর বাকির অর্ধেক, এভাবে অসীম ধাপ — তবু মোট দূরত্ব ঠিক গন্তব্যেই পৌঁছায়। অসীম সংখ্যক টুকরো যোগ করলেও যোগফল সীমিত হতে পারে!","1/2 + 1/4 + 1/8 + … = 1","Zeno's half-way path","Half the journey, then half of what remains, on forever — yet the total reaches exactly the destination. Infinitely many pieces can add up to a finite sum!"],
+["বিজোড় সংখ্যার বর্গ","পরপর বিজোড় সংখ্যা যোগ করলেই বর্গসংখ্যা পাওয়া যায় — ১, তারপর ১ + ৩ = ৪, তারপর + ৫ = ৯, তারপর + ৭ = ১৬! ছবি এঁকে দেখলে কারণটা চোখেই ধরা পড়ে।","1 + 3 + 5 + 7 = 16 = 4²","Odd numbers make squares","Add consecutive odd numbers and you get squares — 1, then 1 + 3 = 4, then + 5 = 9, then + 7 = 16! Draw the picture and the reason jumps out."],
+["ডোনাট আর মগ","টপোলজি নামের গণিতের শাখায় ডোনাট আর হাতলওয়ালা মগ একই আকার — দুটোরই একটা করে ছিদ্র! ছিঁড়ে না ফেলে একটাকে টেনে-মুচড়ে আরেকটা বানানো যায়।","1 hole = 1 hole","The donut and the mug","In the branch of maths called topology, a donut and a mug with a handle are the same shape — each has exactly one hole! Without tearing, one can be stretched into the other."]
+];
+var mathFactOffset=0,mathShownKey="";
+function dayOrdinal(){
+  var t=dhakaNow();
+  return Math.floor(Date.UTC(t.year,t.month,t.day)/86400000);
+}
+function renderMathDaily(){
+  var numEl=document.getElementById("number-card"),mathEl=document.getElementById("math-card");
+  if(!numEl||!mathEl)return;
+  var key=LANG+"|"+dhakaDateKey(0)+"|"+mathFactOffset;
+  if(key===mathShownKey)return;
+  mathShownKey=key;
+  var sec=document.getElementById("math-daily");
+  if(sec)sec.setAttribute("aria-label",t("mathAria"));
+  var ord=dayOrdinal(),en=isEn();
+  var n=DAILY_NUMBERS[((ord%DAILY_NUMBERS.length)+DAILY_NUMBERS.length)%DAILY_NUMBERS.length];
+  var ft=dhakaNow();
+  var dateLine=en?ft.day+" "+MONTHS_EN[ft.month]:bn(ft.day)+" "+MONTHS_BN[ft.month];
+  numEl.innerHTML='<div class="top"><span class="badges"><span class="feat-badge">'+t("numBadge")+'</span></span></div>'
+    +'<p class="big-num font-display gold-text'+(n[0].length>6?" long":"")+'">'+esc(en?n[0]:bn(n[0]))+'</p>'
+    +'<h3 class="font-display">'+esc(en?n[4]:n[1])+'</h3>'
+    +'<p class="place">◎ '+esc(dateLine)+'</p>'
+    +'<p class="summary">'+esc(en?n[5]:n[2])+'</p>'
+    +'<p class="formula">'+esc(n[3])+'</p>'
+    +'<p class="meta" style="margin-top:.85rem">'+t("numNote")+'</p>';
+  var mi=((ord+7+mathFactOffset)%MATH_FACTS.length+MATH_FACTS.length)%MATH_FACTS.length;
+  var f=MATH_FACTS[mi];
+  mathEl.innerHTML='<div class="top"><span class="badges"><span class="cat">'+t("mathBadge")+'</span></span></div>'
+    +'<h3 class="font-display">'+esc(en?f[3]:f[0])+'</h3>'
+    +'<p class="place">◎ '+esc(dateLine)+'</p>'
+    +'<p class="summary">'+esc(en?f[4]:f[1])+'</p>'
+    +'<p class="formula">'+esc(f[2])+'</p>'
+    +'<p class="meta" style="margin-top:.85rem">'+t("mathNote")+'</p>'
+    +'<div class="math-foot"><button type="button" class="goldbtn math-next" id="math-next">'+t("mathNext")+'</button>'
+    +'<span class="math-count" aria-live="polite">'+t("mathCount1")+num(mi+1)+t("mathCount2")+num(MATH_FACTS.length)+'</span></div>';
+}
+document.getElementById("math-daily").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#math-next")){
+    mathFactOffset++;
+    renderMathDaily();
+    var btn=document.getElementById("math-next");
+    if(btn)btn.focus();
+  }
+});
 /* Baked fallback hero rotation: until fresh live stories land on top, the
    big top card rotates by Dhaka date + hour, so entering the page never
    greets the reader with the same baked story all day while the live
@@ -2619,7 +2967,7 @@ document.addEventListener("click",function(e){
 },true);
 var pageLoadedAt=Date.now();
 setInterval(function(){
-  updateHeaderDate();updateStreak();
+  updateHeaderDate();updateStreak();renderMathDaily();
   if(!document.hidden&&Date.now()-Math.max(lastCheckAt,pageLoadedAt)>=(dataSaver?60:15)*60*1000)checkForUpdate(false);
 },60*1000);
 window.addEventListener("online",function(){setTimeout(function(){checkForUpdate(false,true,true)},900)});
