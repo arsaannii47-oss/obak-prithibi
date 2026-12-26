@@ -174,6 +174,9 @@ body.offline .react.on .cnt{color:#fff}
 .sharebtn svg{width:16px;height:16px;color:#f5c542;flex-shrink:0}
 @media(hover:hover){.sharebtn:hover,.react:hover{border-color:rgba(245,197,66,.95)}}
 article.card.featured{border-color:rgba(245,197,66,.9);box-shadow:inset 0 1px 0 rgba(255,243,196,.55),0 14px 36px rgba(212,175,55,.28)}
+#just-arrived{margin-top:1.25rem;scroll-margin-top:1rem}
+#just-arrived:empty{display:none;margin:0}
+.new-badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.2rem .75rem;font-size:.9rem;font-weight:700;color:#04211c;background:linear-gradient(180deg,#5eead4,#0d9488)}
 .feat-badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.2rem .75rem;font-size:.9rem;font-weight:700;color:#241a02;background:linear-gradient(180deg,#f5c542,#b8860b)}
 .top .badges{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
 .streak{display:inline-flex;align-items:center;gap:.45rem;margin:.9rem 0 0;padding:.45rem 1rem;border-radius:999px;border:1px solid rgba(245,197,66,.6);background:linear-gradient(150deg,rgba(255,240,200,.2),rgba(212,175,55,.12) 45%,rgba(13,18,36,.6));color:#fff6dd;font-weight:700}
@@ -320,6 +323,41 @@ body.lang-lock{overflow:hidden}
 .translating{display:inline-flex;align-items:center;gap:.4rem;margin-top:.85rem;border-radius:999px;padding:.25rem .8rem;font-size:.88rem;font-weight:600;color:#f9e29c;border:1px solid rgba(212,175,55,.45);background:rgba(13,18,36,.55);align-self:flex-start}
 .translating i{width:8px;height:8px;border-radius:50%;background:#f5c542;animation:pop 1s ease-in-out infinite alternate}
 
+/* Amazing vote (two stories head to head) + on-this-day history card */
+#vote-sec,#otd-sec{margin-top:1.25rem;border-radius:28px;padding:1.25rem}
+#vote-sec h2,#otd-sec h2{color:#f9e29c;font-size:1.45rem;margin:0;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.vote-sub,.otd-sub{color:#efe3c2;line-height:1.65;margin:.5rem 0 0}
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:1rem;align-items:stretch}
+.vote-choice{position:relative;text-align:left;border-radius:20px;padding:.8rem;background:linear-gradient(150deg,rgba(255,236,190,.12),rgba(212,175,55,.05) 45%,rgba(13,18,36,.74));border:1px solid rgba(212,175,55,.45);color:#fff6dd;display:flex;flex-direction:column;gap:.55rem;min-height:0}
+.vote-choice img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid rgba(212,175,55,.4)}
+.vote-choice .v-title{font-weight:700;line-height:1.45;font-size:1.02rem;flex:1}
+.vote-choice .v-cat{align-self:flex-start}
+.vote-choice .v-btn{align-self:flex-start;font-weight:700;color:#241a02;background:linear-gradient(180deg,#f5c542,#b8860b);border-radius:999px;padding:.35rem 1rem}
+.vote-choice:disabled{cursor:default;opacity:.92}
+.vote-choice.winner{border-color:rgba(245,197,66,.95);box-shadow:0 12px 30px rgba(212,175,55,.35)}
+.vote-choice.loser{opacity:.72}
+.v-crown{align-self:flex-start;background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;font-weight:700;border-radius:999px;padding:.15rem .65rem;font-size:.85rem}
+.v-bar{height:10px;border-radius:99px;background:rgba(212,175,55,.22);overflow:hidden}
+.v-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#d4af37,#f5c542);transition:width .7s var(--ease)}
+.v-pct{font-weight:700;color:#f9e29c}
+.v-record{color:var(--dim);font-size:.9rem}
+.vote-foot{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+.vote-foot .goldbtn{margin-top:0}
+.vote-note{color:var(--dim);font-size:.9rem;margin:.75rem 0 0;line-height:1.6}
+.otd-body{display:flex;gap:1rem;margin-top:1rem;align-items:flex-start}
+.otd-year{font-size:2.6rem;line-height:1.15;font-weight:800;flex:0 0 auto}
+.otd-ago{color:var(--dim);font-weight:600}
+.otd-text{color:#efe3c2;line-height:1.75;font-size:1.08rem;margin:.35rem 0 0}
+.otd-img{width:132px;max-width:38vw;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid rgba(212,175,55,.45);flex:0 0 auto}
+@media(max-width:520px){.otd-body{flex-direction:column}.otd-img{width:100%;max-width:none;aspect-ratio:16/9}.vote-choice .v-title{font-size:.95rem}}
+html[data-design]:not([data-design="golden"]) #vote-sec,html[data-design]:not([data-design="golden"]) #otd-sec{border-radius:var(--d-radius)}
+html[data-design]:not([data-design="golden"]) #vote-sec h2,html[data-design]:not([data-design="golden"]) #otd-sec h2{color:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .vote-sub,html[data-design]:not([data-design="golden"]) .otd-sub,html[data-design]:not([data-design="golden"]) .otd-text{color:var(--d-soft)}
+html[data-design]:not([data-design="golden"]) .vote-choice{background:var(--d-card);border-color:var(--d-border);color:var(--d-ink);box-shadow:var(--d-shadow)}
+html[data-design]:not([data-design="golden"]) .vote-choice .v-btn,html[data-design]:not([data-design="golden"]) .v-crown{background:var(--d-accent);color:var(--d-accent-ink)}
+html[data-design]:not([data-design="golden"]) .v-fill{background:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .v-pct{color:var(--d-accent)}
+html[data-design]:not([data-design="golden"]) .v-record,html[data-design]:not([data-design="golden"]) .vote-note,html[data-design]:not([data-design="golden"]) .otd-ago{color:var(--d-muted)}
 /* ---- Design demos: six live looks, switchable in one tap ----
    Golden Glass is the original; the other five restyle layout,
    typography and components through the --d-* variables below.
@@ -380,7 +418,7 @@ html[data-design]:not([data-design="golden"]) .card h3,html[data-design]:not([da
 html[data-design]:not([data-design="golden"]) .gold-rule{background:linear-gradient(90deg,transparent,var(--d-accent),transparent)}
 html[data-design]:not([data-design="golden"]) .brand .logo{border-color:var(--d-accent);box-shadow:var(--d-shadow)}
 html[data-design]:not([data-design="golden"]) .chip{background:var(--d-chip);color:var(--d-ink);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .chip.active,html[data-design]:not([data-design="golden"]) .goldbtn,html[data-design]:not([data-design="golden"]) .feat-badge,html[data-design]:not([data-design="golden"]) .lang-seg button.active,html[data-design]:not([data-design="golden"]) .react.on,html[data-design]:not([data-design="golden"]) #pull-ind.ready{background:var(--d-accent);color:var(--d-accent-ink);border-color:transparent}
+html[data-design]:not([data-design="golden"]) .chip.active,html[data-design]:not([data-design="golden"]) .goldbtn,html[data-design]:not([data-design="golden"]) .feat-badge,html[data-design]:not([data-design="golden"]) .new-badge,html[data-design]:not([data-design="golden"]) .lang-seg button.active,html[data-design]:not([data-design="golden"]) .react.on,html[data-design]:not([data-design="golden"]) #pull-ind.ready{background:var(--d-accent);color:var(--d-accent-ink);border-color:transparent}
 html[data-design]:not([data-design="golden"]) .react.on .cnt{color:var(--d-accent-ink)}
 html[data-design]:not([data-design="golden"]) .cat{background:var(--d-chip);color:var(--d-accent);border-color:var(--d-border)}
 html[data-design]:not([data-design="golden"]) .cat.funny{background:var(--d-funny-bg);color:var(--d-funny-ink);border-color:var(--d-border)}
@@ -488,12 +526,15 @@ html[data-design="minimal"] h1{font-size:2.3rem}
       <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><button type="button" class="tg-btn design-jump-btn" id="design-jump">✦ <span id="design-jump-text">নতুন ডিজাইন ডেমো দেখো</span> ↓</button>
     </div>
   </header>
+  <section id="just-arrived" aria-label="এইমাত্র এসেছে"></section>
   <section id="math-daily" aria-label="আজকের অবাক সংখ্যা ও গণিতের অবাক তথ্য">
     <div class="grid">
       <article class="card glass math-card rise" id="number-card"><p class="summary">আজকের অবাক সংখ্যা আনা হচ্ছে…</p></article>
       <article class="card glass math-card rise" id="math-card" style="--d:80ms"><p class="summary">গণিতের অবাক তথ্য আনা হচ্ছে…</p></article>
     </div>
   </section>
+  <section id="vote-sec" class="glass rise" aria-label="অবাক ভোট"></section>
+  <section id="otd-sec" class="glass rise" aria-label="আজকের তারিখে ইতিহাসে"></section>
   <section id="design-demo" class="glass rise" aria-label="নতুন ডিজাইন ডেমো">
     <h2 class="font-display" id="design-title">✦ নতুন ডিজাইন ডেমো</h2>
     <p class="design-sub" id="design-sub">ছয়টা ডিজাইন সাজিয়ে দিলাম। যেকোনোটায় চাপ দিলেই পুরো ওয়েবসাইট সঙ্গে সঙ্গে সেই লুকে বদলে যাবে — স্ক্রল করে কার্ড আর নিচের বারটাও দেখে নাও। যেটা সবচেয়ে ভালো লাগবে, সেটাই রেখে দাও; এই ডিভাইসে সেভ থাকবে।</p>
@@ -508,7 +549,7 @@ html[data-design="minimal"] h1{font-size:2.3rem}
   </section>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
   <div id="home-list"></div>
-  <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা ও ওয়্যার্ড থেকে।</p></footer>
+  <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, আর্থ.কম, সাইটেকডেইলি, ইন্টারেস্টিং ইঞ্জিনিয়ারিং, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, ইউনিভার্স টুডে, জেডএমই সায়েন্স, ফিউচারিজম, নিউ অ্যাটলাস, অ্যাটলাস অবস্কিউরা, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা, ওয়্যার্ড, ভারতের দ্য হিন্দু, চীনের সিক্সথ টোন, জাপানের সোরা নিউজ ২৪, অস্ট্রেলিয়ান জিওগ্রাফিক, কানাডার সিবিসি, মেক্সিকো নিউজ ডেইলি, বোর্ড পান্ডা, দ্য মিরর ও নিটোরামা থেকে।</p></footer>
 </section>
 
 <section id="view-search" class="view" aria-label="খোঁজ">
@@ -592,6 +633,14 @@ var BN="০১২৩৪৫৬৭৮৯";
 function bn(n){return String(n).replace(/[0-9]/g,function(d){return BN[+d]})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var liked={}, filter="সব", view="home";
+/* Stories from the latest successful refresh, shown in their own
+   section right under the hero (see renderJustArrived). The toast
+   counts exactly these cards, so the number it announces is the
+   number the reader can see at the top — new arrivals used to be
+   sorted into the feed by publication date, where older-dated picks
+   landed deep below stories already seen and looked like they had
+   never arrived. */
+var justArrived=[], justArrivedSet={}, justArrivedBatch=0, arrivalSeq=0;
 var SITE_URL="https://arsaannii47-oss.github.io/obak-prithibi/";
 function storeGet(key){try{return JSON.parse(localStorage.getItem(key)||"null")}catch(e){return null}}
 function storeSet(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
@@ -630,7 +679,7 @@ bn:{
  lead:"পৃথিবীজুড়ে ঘটে যাওয়া অদ্ভুত কিন্তু সত্যি ঘটনা — মজা, শিক্ষা আর বিনোদন একসাথে। বেশিরভাগ ঘটনার সঙ্গে আছে আসল ছবি, আর প্রতিটির সঙ্গে সূত্রের লিংক — ছবিতে চাপ দিলেই বড় করে দেখতে পারবে, চাইলে নিজে যাচাইও করে নিতে পারবে। আর আলাদা ‘মজার খবর’ ফিডে আছে হাসির সত্যি খবর!",
  tgJoin:"টেলিগ্রাম চ্যানেলে যোগ দাও",filtersLabel:"বিষয় বেছে নাও",
  footNote:"প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।",
- footSources:"নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা ও ওয়্যার্ড থেকে।",
+ footSources:"নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, আর্থ.কম, সাইটেকডেইলি, ইন্টারেস্টিং ইঞ্জিনিয়ারিং, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, ইউনিভার্স টুডে, জেডএমই সায়েন্স, ফিউচারিজম, নিউ অ্যাটলাস, অ্যাটলাস অবস্কিউরা, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা, ওয়্যার্ড, ভারতের দ্য হিন্দু, চীনের সিক্সথ টোন, জাপানের সোরা নিউজ ২৪, অস্ট্রেলিয়ান জিওগ্রাফিক, কানাডার সিবিসি, মেক্সিকো নিউজ ডেইলি, বোর্ড পান্ডা, দ্য মিরর ও নিটোরামা থেকে।",
  searchTitle:"ঘটনা খোঁজো",searchLabel:"শব্দ লিখলেই মিল থাকা ঘটনা দেখাবে",
  searchPlaceholder:"যেমন: পিঁপড়া, গ্রহ, রেকর্ড…",searchAria:"ঘটনা খোঁজার শব্দ",clear:"মুছো",
  likedTitle:"পছন্দের পোস্ট",likedIntro:"কোনো ঘটনায় হৃদয়ের বোতামে চাপ দিলেই সেটা এখানে জমা থাকে।",
@@ -674,6 +723,9 @@ bn:{
  mathBadge:"π গণিত",mathTitle:"গণিতের অবাক তথ্য",mathNote:"প্রতিদিন নতুন একটা তথ্য — বোতাম টিপলে আরও অবাক তথ্য দেখতে পাবে।",
  mathNext:"আরেকটা অবাক তথ্য দেখাও ↻",mathCount1:"তথ্য ",mathCount2:" / ",mathAria:"আজকের অবাক সংখ্যা ও গণিতের অবাক তথ্য",
  newestTitle:"✦ সবচেয়ে নতুন ঘটনা",moreToday:"আজকের আরও ঘটনা",
+ voteTitle:"🗳️ অবাক ভোট",voteSub:"দুটো ঘটনার মধ্যে কোনটা বেশি অবাক? যেটা মনে হয়, সেটায় চাপ দিয়ে ভোট দাও — ভোটের পর শতকরা ফল দেখতে পাবে।",voteBtn:"এটাই বেশি অবাক",voteWinner:"★ জিতেছে",voteNext:"আরেক জোড়া দেখাও ↻",voteRecord1:" বারের মধ্যে ",voteRecord2:" বার জিতেছে",voteTotal1:"এই ডিভাইসে মোট ",voteTotal2:" বার ভোট দিয়েছ।",voteNote:"শতকরা হিসাব এই ডিভাইসে তোমার দেওয়া ভোট থেকেই — প্রতিটি ঘটনা এখন পর্যন্ত কতবার জিতেছে, সেটাই দেখানো হচ্ছে।",voteAria:" — এটাকে বেশি অবাক বলে ভোট দাও",
+ otdTitle:"📅 আজকের তারিখে ইতিহাসে",otdLoading:"আজকের তারিখের ঐতিহাসিক ঘটনা আনা হচ্ছে…",otdFail:"আজকের তারিখের ইতিহাস এখন আনা যাচ্ছে না। ইন্টারনেট ঠিক থাকলে আবার চেষ্টা করো।",otdRetry:"আবার চেষ্টা করো",otdNext:"এই তারিখের আরেকটা ঘটনা ↻",otdAgo1:" বছর আগে",otdSource:"সূত্র: উইকিপিডিয়া — পুরো ঘটনা পড়ো ↗",otdCount1:"ঘটনা ",otdCount2:" / ",
+ justTitle:"✦ এইমাত্র এসেছে",justNote:"সবশেষ আপডেটে আনা নতুন ঘটনাগুলো সবার উপরে সাজানো হলো — যতটির কথা বলা হয়েছে, সবগুলোই এখানে আছে।",newBadge:"✦ নতুন",justAboveNote:"নতুন ঘটনাগুলো উপরে ‘এইমাত্র এসেছে’ অংশে আছে।",
  funnyFeedNote:"হাসির সত্যি খবর, আলাদা ফিডে — উপরের ‘মজার খবর’ বোতামে চাপ দিলে শুধু এগুলোই দেখবে।",
  searchHint:"উপরে একটা শব্দ লিখো — শিরোনাম, বিবরণ, বিষয় আর জায়গা মিলিয়ে খুঁজে দেবো।",
  searchNone1:"“",searchNone2:"” দিয়ে কোনো ঘটনা পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করো।",
@@ -707,7 +759,7 @@ en:{
  lead:"Strange but true stories from all over the world — fun, learning and entertainment together. Most stories come with the real photo, and every one links to its source — tap a photo to see it big, and check the facts yourself if you like. And the separate ‘Funny News’ feed has true stories that will make you laugh!",
  tgJoin:"Join the Telegram channel",filtersLabel:"Choose a topic",
  footNote:"Every story links to its original source below — you can verify it yourself.",
- footSources:"New stories come from the BBC, NASA, ScienceDaily, Phys.org, Smithsonian, NPR, Live Science, Space.com, New Scientist, The Guardian, Popular Science, EarthSky, ScienceAlert, MIT News, ESA, Quanta Magazine, Ars Technica and Wired.",
+ footSources:"New stories come from the BBC, NASA, ScienceDaily, Phys.org, Earth.com, SciTechDaily, Interesting Engineering, Smithsonian, NPR, Live Science, Space.com, New Scientist, The Guardian, Popular Science, EarthSky, ScienceAlert, Universe Today, ZME Science, Futurism, New Atlas, Atlas Obscura, MIT News, ESA, Quanta Magazine, Ars Technica, Wired, The Hindu (India), Sixth Tone (China), SoraNews24 (Japan), Australian Geographic, CBC (Canada), Mexico News Daily, Bored Panda, The Mirror and Neatorama.",
  searchTitle:"Search stories",searchLabel:"Type a word and matching stories will show",
  searchPlaceholder:"e.g. ant, planet, record…",searchAria:"Search word",clear:"Clear",
  likedTitle:"Liked posts",likedIntro:"Tap the heart on any story and it will be saved here.",
@@ -751,6 +803,9 @@ en:{
  mathBadge:"π Maths",mathTitle:"Amazing maths facts",mathNote:"A new fact every day — tap the button for even more amazing facts.",
  mathNext:"Show another amazing fact ↻",mathCount1:"Fact ",mathCount2:" / ",mathAria:"Today's amazing number and amazing maths facts",
  newestTitle:"✦ Newest story",moreToday:"More stories today",
+ voteTitle:"🗳️ Amazing Vote",voteSub:"Which of these two stories is more amazing? Tap the one you think wins — you will see the percentage result after voting.",voteBtn:"This one wins",voteWinner:"★ Winner",voteNext:"Show another pair ↻",voteRecord1:" wins out of ",voteRecord2:" duels",voteTotal1:"You have voted ",voteTotal2:" times on this device.",voteNote:"Percentages come from your own votes on this device — how often each story has won so far.",voteAria:" — vote for this as the more amazing story",
+ otdTitle:"📅 On This Day in History",otdLoading:"Bringing a historical event for today's date…",otdFail:"Today's history could not be brought in right now. Try again when the internet is working.",otdRetry:"Try again",otdNext:"Another event on this date ↻",otdAgo1:" years ago",otdSource:"Source: Wikipedia — read the full story ↗",otdCount1:"Event ",otdCount2:" / ",
+ justTitle:"✦ Just arrived",justNote:"The new stories from the latest update, right at the top — every one of them is here.",newBadge:"✦ New",justAboveNote:"The new stories are in the ‘Just arrived’ section above.",
  funnyFeedNote:"Funny true stories, in their own feed — tap the ‘Funny News’ button above to see only these.",
  searchHint:"Type a word above — I'll search titles, descriptions, topics and places.",
  searchNone1:"No story found for “",searchNone2:"”. Try another word.",
@@ -789,6 +844,7 @@ var SOURCE_EN={"বিবিসি":"BBC","নাসা":"NASA","সায়ে
  "আর্থস্কাই":"EarthSky","এমআইটি নিউজ":"MIT News","কোয়ান্টা ম্যাগাজিন":"Quanta Magazine","আর্স টেকনিকা":"Ars Technica",
  "ওয়্যার্ড":"Wired","ইউপিআই":"UPI","হাফপোস্ট":"HuffPost","হিন্দুস্তান টাইমস":"Hindustan Times",
  "টাইমস অব ইন্ডিয়া":"Times of India","টাইমস নাউ":"Times Now","নিউজ এইটিন":"News18","মিডিয়াম":"Medium",
+ "আর্থ.কম":"Earth.com","ইন্টারেস্টিং ইঞ্জিনিয়ারিং":"Interesting Engineering","সাইটেকডেইলি":"SciTechDaily","জেডএমই সায়েন্স":"ZME Science","ইউনিভার্স টুডে":"Universe Today","দ্য হিন্দু":"The Hindu","সিক্সথ টোন":"Sixth Tone","অস্ট্রেলিয়ান জিওগ্রাফিক":"Australian Geographic","সিবিসি":"CBC","মেক্সিকো নিউজ ডেইলি":"Mexico News Daily","অ্যাটলাস অবস্কিউরা":"Atlas Obscura","ফিউচারিজম":"Futurism","নিউ অ্যাটলাস":"New Atlas","বোর্ড পান্ডা":"Bored Panda","সোরা নিউজ ২৪":"SoraNews24","দ্য মিরর":"The Mirror","নিটোরামা":"Neatorama",
  "দ্য এক্সপ্রেস গেজেট":"The Express Gazette","আপবিট বাজ":"Upbeat Buzz","স্টেম সিন্যাপস":"Stem Synapse",
  "সেন্টার ফর ডেটা ইনোভেশন":"Center for Data Innovation","ওয়েদার ডট কম":"Weather.com","আর্কিওনিউজ":"Archaeonews",
  "নেচার":"Nature","ভ্যানগার্ড নিউজ":"Vanguard News","নেচার এশিয়া":"Nature Asia","অ্যানশিয়েন্টিস্ট":"Ancientist",
@@ -901,6 +957,9 @@ function applyStaticLang(){
   setText("set-reset-note",t("resetNote"));
   setText("set-liked-t",t("likedTitle"));setText("clear-liked",t("clearLikedBtn"));
   document.getElementById("view-home").setAttribute("aria-label",t("viewHome"));
+  var ja=document.getElementById("just-arrived");if(ja)ja.setAttribute("aria-label",t("justTitle"));
+  var vs=document.getElementById("vote-sec");if(vs)vs.setAttribute("aria-label",t("voteTitle"));
+  var os=document.getElementById("otd-sec");if(os)os.setAttribute("aria-label",t("otdTitle"));
   document.getElementById("view-search").setAttribute("aria-label",t("viewSearch"));
   document.getElementById("view-liked").setAttribute("aria-label",t("viewLiked"));
   document.getElementById("view-settings").setAttribute("aria-label",t("viewSettings"));
@@ -953,6 +1012,8 @@ function applyLang(){
   updateStreak();updateHeaderDate();renderMetaUpdated();setBanner();
   if(!updating)pullTxt.textContent=t("pullMore");
   renderMathDaily();
+  if(typeof renderVote==="function")renderVote();
+  if(typeof renderOtd==="function")renderOtd();
   renderFilters();renderHome();renderSearch();renderLiked();renderBottom();
   if(lbStory&&!document.getElementById("lightbox").hidden)openLightbox(lbStory,true);
   observeCards();
@@ -1095,9 +1156,9 @@ function updateStreak(){
    never reshuffle today's pick) — same for every visitor that day. */
 function dailyFeatured(){
   /* Prefer a story with a photo for the big featured card. */
-  var pool=STORIES.filter(function(s){return s.category!=="মজার খবর"&&typeof s.id==="number"&&s.imageUrl})
+  var pool=STORIES.filter(function(s){return s.category!=="মজার খবর"&&typeof s.id==="number"&&s.imageUrl&&!justArrivedSet[s.id]})
     .slice().sort(function(a,b){return a.sourceUrl<b.sourceUrl?-1:1});
-  if(!pool.length)pool=STORIES.filter(function(s){return s.category!=="মজার খবর"&&typeof s.id==="number"})
+  if(!pool.length)pool=STORIES.filter(function(s){return s.category!=="মজার খবর"&&typeof s.id==="number"&&!justArrivedSet[s.id]})
     .slice().sort(function(a,b){return a.sourceUrl<b.sourceUrl?-1:1});
   if(!pool.length)pool=STORIES.filter(function(s){return s.category!=="মজার খবর"});
   if(!pool.length)return null;
@@ -1310,7 +1371,7 @@ function imgVariants(u){
   }else if(u.indexOf("nasa.gov/wp-content/uploads/")>0){
     card=u.replace(/([?&])w=\d+/,"$1w=1024");if(card===u)card=u+(u.indexOf("?")>=0?"&":"?")+"w=1024";
     full=u.replace(/([?&])w=\d+/,"$1w=1600");if(full===u)full=u+(u.indexOf("?")>=0?"&":"?")+"w=1600";
-  }else if(/(popsci\.com|newscientist\.com|sciencealert\.com|hindustantimes\.com|quantamagazine\.org|news\.mit\.edu|earthsky\.org|media\.esa\.int)/.test(u)){
+  }else if(/(popsci\.com|newscientist\.com|sciencealert\.com|hindustantimes\.com|quantamagazine\.org|news\.mit\.edu|earthsky\.org|media\.esa\.int|boredpanda\.com|soranews24\.com|mirror\.co\.uk|thgim\.com|i\.cbc\.ca|earth\.com|scitechdaily\.com|zmescience\.com|universetoday\.com|australiangeographic\.com\.au|mexiconewsdaily\.com|atlasobscura\.com|futurism\.com|newatlas\.com|interestingengineering\.com|sixthtone\.com|neatorama\.com)/.test(u)){
     card=proxiedImg(u,900);full=proxiedImg(u,1600);fb=u;
   }
   return {card:card,full:full,fb:fb};
@@ -1385,7 +1446,7 @@ function card(s,large,i,featured){
   var on=!!liked[s.id];
   var funny=s.category==="মজার খবর";
   return '<article class="card glass'+((i||0)<8?" rise":"")+(large?" large":"")+(featured?" featured":"")+'" data-story="'+s.id+'" data-large="'+(large?1:0)+'" data-featured="'+(featured?1:0)+'" style="--d:'+(Math.min(i||0,8)*70)+'ms">'
-  +'<div class="top"><span class="badges">'+(featured?'<span class="feat-badge">'+t("featuredBadge")+'</span>':"")+'<span class="cat'+(funny?" funny":"")+'">'+(funny?"☺ ":"✦ ")+esc(catLabel(s.category))+'</span></span>'
+  +'<div class="top"><span class="badges">'+(featured?'<span class="feat-badge">'+t("featuredBadge")+'</span>':"")+(justArrivedSet[s.id]?'<span class="new-badge">'+t("newBadge")+'</span>':"")+'<span class="cat'+(funny?" funny":"")+'">'+(funny?"☺ ":"✦ ")+esc(catLabel(s.category))+'</span></span>'
   +'<button type="button" class="heart'+(on?" on":"")+'" data-like="'+s.id+'" aria-pressed="'+on+'" aria-label="'+esc("“"+sTitle(s)+"”"+(on?t("likeRemove"):t("likeAdd")))+'">'+heart+'</button></div>'
   +'<h3 class="font-display">'+esc(sTitle(s))+'</h3>'
   +cardImg(s,large)
@@ -1398,17 +1459,249 @@ function card(s,large,i,featured){
   +'<a class="source" href="'+esc(s.sourceUrl)+'" target="_blank" rel="noreferrer" aria-label="'+esc(t("sourceAria")+sTitle(s))+'">'+esc(t("sourcePrefix")+sSource(s))+' — '+t("sourceRead")+'</a>'
   +'</article>';
 }
+
+/* ---- Amazing vote: two stories head to head. Votes and each story's
+   win record live on this device only (a static page has no server
+   to add up everyone's), and the percentage after voting is that
+   story's win rate across the reader's own duels — labelled as such
+   right under the result. The current pair and choice survive a
+   reload; "another pair" deals a fresh duel. ---- */
+var VOTE_KEY="obak-prithibi-vote-v1";
+var voteState=storeGet(VOTE_KEY);
+if(!voteState||typeof voteState!=="object"||Array.isArray(voteState))voteState={};
+if(!voteState.stats||typeof voteState.stats!=="object")voteState.stats={};
+if(typeof voteState.votes!=="number")voteState.votes=0;
+function saveVote(){storeSet(VOTE_KEY,voteState)}
+function storyById(id){
+  for(var i=0;i<STORIES.length;i++)if(String(STORIES[i].id)===String(id))return STORIES[i];
+  return null;
+}
+function votePairStories(){
+  if(!voteState.pair||voteState.pair.length!==2)return null;
+  var a=storyById(voteState.pair[0]),b=storyById(voteState.pair[1]);
+  return (a&&b&&a!==b)?[a,b]:null;
+}
+function newVotePair(){
+  var pool=STORIES.filter(function(s){return s.imageUrl&&(s.titleBn||s.titleEn)});
+  if(pool.length<2)pool=STORIES.slice();
+  if(pool.length<2)return;
+  var cur=voteState.pair?String(voteState.pair[0])+"|"+String(voteState.pair[1]):"";
+  for(var tries=0;tries<24;tries++){
+    var a=pool[Math.floor(Math.random()*pool.length)];
+    var b=pool[Math.floor(Math.random()*pool.length)];
+    if(a===b)continue;
+    var key=String(a.id)+"|"+String(b.id),rev=String(b.id)+"|"+String(a.id);
+    if(key===cur||rev===cur)continue;
+    voteState.pair=[a.id,b.id];voteState.choice=null;saveVote();return;
+  }
+}
+function voteRecord(id){
+  var r=voteState.stats[id];
+  return (r&&typeof r[0]==="number"&&typeof r[1]==="number")?r:[0,0];
+}
+function renderVote(){
+  var el=document.getElementById("vote-sec");
+  if(!el)return;
+  var pair=votePairStories();
+  if(!pair){newVotePair();pair=votePairStories()}
+  if(!pair){el.innerHTML="";return}
+  pair.forEach(function(s){if(needsLang(s)&&typeof enqueueTranslate==="function")enqueueTranslate(s)});
+  var choice=voteState.choice;
+  var html='<h2 class="font-display">'+t("voteTitle")+'</h2>'
+    +'<p class="vote-sub">'+t("voteSub")+'</p><div class="vote-grid">';
+  pair.forEach(function(s){
+    var iv=imgVariants(s.imageUrl);
+    var rec=voteRecord(s.id);
+    var pct=rec[1]?Math.round(rec[0]/rec[1]*100):0;
+    var isChoice=choice!=null&&String(choice)===String(s.id);
+    var voted=choice!=null;
+    html+='<button type="button" class="vote-choice'+(voted?(isChoice?" winner":" loser"):"")+'" data-vote="'+esc(s.id)+'"'
+      +(voted?' disabled aria-pressed="'+isChoice+'"':' aria-label="'+esc("“"+sTitle(s)+"”"+t("voteAria"))+'"')+'>'
+      +(isChoice?'<span class="v-crown">'+t("voteWinner")+'</span>':"")
+      +(iv?'<img src="'+esc(iv.card)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"/>':"")
+      +'<span class="cat v-cat'+(s.category==="মজার খবর"?" funny":"")+'">'+esc(catLabel(s.category))+'</span>'
+      +'<span class="v-title">'+esc(sTitle(s))+'</span>'
+      +(voted
+        ?'<span class="v-bar" aria-hidden="true"><span class="v-fill" style="display:block;width:'+pct+'%"></span></span>'
+         +'<span class="v-pct">'+num(pct)+'%</span>'
+         +'<span class="v-record">'+(isEn()
+            ?num(rec[0])+t("voteRecord1")+num(rec[1])+t("voteRecord2")
+            :num(rec[1])+t("voteRecord1")+num(rec[0])+t("voteRecord2"))+'</span>'
+        :'<span class="v-btn">'+t("voteBtn")+'</span>')
+      +'</button>';
+  });
+  html+='</div><div class="vote-foot" aria-live="polite">'
+    +(choice!=null?'<button type="button" class="goldbtn" id="vote-next">'+t("voteNext")+'</button>':"")
+    +(voteState.votes?'<span class="meta">'+t("voteTotal1")+num(voteState.votes)+t("voteTotal2")+'</span>':"")
+    +'</div><p class="vote-note">'+t("voteNote")+'</p>';
+  el.innerHTML=html;
+}
+document.getElementById("vote-sec").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#vote-next")){
+    newVotePair();renderVote();return;
+  }
+  var btn=e.target.closest&&e.target.closest("[data-vote]");
+  if(!btn||voteState.choice!=null)return;
+  var pair=votePairStories();if(!pair)return;
+  var chosenId=btn.getAttribute("data-vote");
+  pair.forEach(function(s){
+    var rec=voteRecord(s.id);
+    rec[1]++;
+    if(String(s.id)===String(chosenId))rec[0]++;
+    voteState.stats[s.id]=rec;
+  });
+  var keys=Object.keys(voteState.stats);
+  if(keys.length>300)keys.slice(0,keys.length-300).forEach(function(k){delete voteState.stats[k]});
+  voteState.choice=chosenId;voteState.votes++;saveVote();renderVote();
+});
+
+/* ---- On this day in history: today's date (Asia/Dhaka) from
+   Wikipedia's on-this-day events, filtered to the amazing end of
+   history (discoveries, firsts, space, strange happenings) with war,
+   death and politics kept out, translated to Bangla when reading in
+   Bangla, and cached on the device for the day. ---- */
+var OTD_KEY="obak-prithibi-otd-v1";
+var otdEvents=null,otdIndex=0,otdDateKey="",otdLoading=false,otdFailed=false;
+var OTD_EXCLUDE=/\b(killed|killing|murder|assassinat\w*|shooting|terror\w*|attack|war|battle|invasion|bomb\w*|explosion|crash|disaster|earthquake|flood|hurricane|fire|dies|died|death|executed|election|president|prime minister|minister|parliament|senate|congress|court|treaty|agreement|protests?|uprising|unrest|revolution|demonstration|riot|coup|impeach\w*|resign\w*|appointed|elected|coronation|throne|king|queen|emperor|pope|church|mosque|temple|religious|stolen|robbery|prison|arrested|guilty|sentenced|hostage|massacre|genocide|refugee|strike|sanction|tariff|stock|bank|company|founded|established|opened|closed|released|published|premiered|born|married|divorce)\b/i;
+var OTD_SCORE=[[/discover\w*/i,4],[/first/i,3],[/space|moon|mars|planet|asteroid|comet|telescope|astronaut|satellite|rocket|orbit|apollo|nasa|galaxy|star\b/i,3],
+ [/fossil|dinosaur|ancient|treasure|mummy|tomb|pyramid|manuscript/i,3],[/strange|myster\w+|secret|hidden|lost|curse|ghost/i,3],
+ [/animal|bird|fish|whale|elephant|species|whale|octopus/i,2],[/ocean|deep sea|volcano|glacier|rainforest/i,2],
+ [/invention|invented|patent|launched|flight|flew|landed|reached|record|largest|biggest|smallest|oldest|fastest|longest/i,2],
+ [/scientist|experiment|laboratory|physics|chemistry|biology|evolution|dna|gene/i,2],[/ship|voyage|sail|expedition|explorer|antarctica|north pole|south pole|everest/i,2],
+ [/gold|diamond|million|billion/i,1],[/bridge|tunnel|canal|dam|lighthouse/i,1]];
+function otdScore(text){
+  if(OTD_EXCLUDE.test(text))return -1;
+  var score=0;
+  OTD_SCORE.forEach(function(p){if(p[0].test(text))score+=p[1]});
+  return score;
+}
+function otdToday(){
+  var d=dhakaNow();
+  return {key:d.year+"-"+(d.month+1)+"-"+d.day,mm:("0"+(d.month+1)).slice(-2),
+    dd:("0"+d.day).slice(-2),day:d.day,month:d.month,year:d.year};
+}
+function loadOtd(){
+  var today=otdToday();
+  if(otdLoading||(otdEvents&&otdDateKey===today.key))return;
+  var cached=storeGet(OTD_KEY);
+  if(cached&&cached.key===today.key&&cached.events&&cached.events.length){
+    otdEvents=cached.events;otdDateKey=today.key;otdFailed=false;renderOtd();return;
+  }
+  if(!navigator.onLine){otdFailed=true;renderOtd();return}
+  otdLoading=true;otdFailed=false;
+  var url="https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/events/"+today.mm+"/"+today.dd;
+  fetchT(url,9000,{headers:{"Api-User-Agent":"ObakPrithibi/1.0"}}).then(function(r){
+    if(!r.ok)throw new Error(r.status);return r.json();
+  }).then(function(d){
+    var scored=(d.events||[]).map(function(e){
+      var page=(e.pages&&e.pages[0])||{};
+      return {year:e.year,text:String(e.text||"").trim(),
+        url:(page.content_urls&&page.content_urls.desktop&&page.content_urls.desktop.page)||"",
+        img:(page.thumbnail&&page.thumbnail.source)||null,
+        score:otdScore(String(e.text||""))};
+    }).filter(function(e){return e.text.length>=30&&e.score>=2&&/^https?:\/\//i.test(e.url)});
+    scored.sort(function(a,b){return b.score-a.score||b.year-a.year});
+    /* Keep the best few, no two from the same year side by side. */
+    var picked=[],years={};
+    scored.forEach(function(e){
+      if(picked.length>=8||years[e.year])return;
+      years[e.year]=1;picked.push({year:e.year,text:e.text,url:e.url,img:e.img,bn:null});
+    });
+    otdLoading=false;
+    if(!picked.length){otdFailed=true;renderOtd();return}
+    otdEvents=picked;otdDateKey=today.key;otdIndex=0;
+    storeSet(OTD_KEY,{key:today.key,events:picked});
+    renderOtd();
+  },function(){
+    otdLoading=false;otdFailed=true;renderOtd();
+  });
+}
+function renderOtd(){
+  var el=document.getElementById("otd-sec");
+  if(!el)return;
+  var today=otdToday();
+  var dateLine=isEn()
+    ?today.day+" "+MONTHS_EN[today.month]
+    :bn(today.day)+" "+MONTHS_BN[today.month];
+  var head='<h2 class="font-display">'+t("otdTitle")+' <span class="meta">· '+esc(dateLine)+'</span></h2>';
+  if(!otdEvents||otdDateKey!==today.key){
+    el.innerHTML=head+'<p class="otd-sub">'+t(otdFailed?"otdFail":"otdLoading")+'</p>'
+      +(otdFailed?'<div class="vote-foot"><button type="button" class="goldbtn" id="otd-retry">'+t("otdRetry")+'</button></div>':"");
+    if(!otdFailed)loadOtd();
+    return;
+  }
+  if(otdIndex>=otdEvents.length)otdIndex=0;
+  var ev=otdEvents[otdIndex];
+  var ago=today.year-ev.year;
+  var text=isEn()?ev.text:(ev.bn||ev.text);
+  el.innerHTML=head
+    +'<div class="otd-body"><div style="flex:1;min-width:0">'
+    +'<div class="otd-year font-display gold-text">'+num(ev.year)+'</div>'
+    +(ago>0?'<div class="otd-ago">'+num(ago)+t("otdAgo1")+'</div>':"")
+    +'<p class="otd-text">'+esc(text)+'</p>'
+    +(!isEn()&&!ev.bn?'<span class="translating"><i aria-hidden="true"></i>'+t("translatingCard")+'</span>':"")
+    +'<a class="source" href="'+esc(ev.url)+'" target="_blank" rel="noreferrer">'+t("otdSource")+'</a>'
+    +'</div>'
+    +(ev.img?'<img class="otd-img" src="'+esc(ev.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"/>':"")
+    +'</div>'
+    +(otdEvents.length>1?'<div class="vote-foot"><button type="button" class="goldbtn" id="otd-next">'+t("otdNext")+'</button>'
+      +'<span class="meta">'+t("otdCount1")+num(otdIndex+1)+t("otdCount2")+num(otdEvents.length)+'</span></div>':"");
+  if(!isEn()&&!ev.bn&&navigator.onLine){
+    translateChunk(ev.text,0.2).then(function(bnText){
+      ev.bn=bn(ev.year)+" সালের "+bn(today.day)+" "+MONTHS_BN[today.month]+": "+bnText;
+      var cached=storeGet(OTD_KEY);
+      if(cached&&cached.key===otdDateKey){cached.events=otdEvents;storeSet(OTD_KEY,cached)}
+      if(otdEvents&&otdEvents[otdIndex]===ev)renderOtd();
+    },function(){});
+  }
+}
+document.getElementById("otd-sec").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#otd-next")){
+    otdIndex=(otdIndex+1)%Math.max(1,(otdEvents||[]).length);renderOtd();
+  }else if(e.target.closest&&e.target.closest("#otd-retry")){
+    otdFailed=false;renderOtd();loadOtd();
+  }
+});
+
 function renderFilters(){
   var cats=["সব","মজার খবর"];STORIES.forEach(function(s){if(cats.indexOf(s.category)<0)cats.push(s.category)});
   document.getElementById("filters").innerHTML=cats.map(function(c){
     return '<button type="button" class="chip glass'+(c==="মজার খবর"?" funny-chip":"")+(filter===c?" active":"")+'" data-cat="'+esc(c)+'" aria-pressed="'+(filter===c)+'" aria-label="'+esc(catLabel(c))+(isEn()?" stories":" ঘটনা দেখাও")+'">'+(c==="মজার খবর"?"☺ ":"")+esc(catLabel(c))+'</button>';
   }).join("");
 }
+function renderJustArrived(){
+  var el=document.getElementById("just-arrived");
+  if(!el)return;
+  var list=justArrived.filter(function(s){return justArrivedSet[s.id]});
+  if(!list.length){el.innerHTML="";return}
+  /* Newest first inside the section; undated edition stories last.
+     Index offset 8+ keeps the rise animation from replaying on every
+     insert re-render. */
+  list=list.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  el.innerHTML='<h2 class="sec font-display">'+t("justTitle")+' <span class="meta">('+countStories(list.length)+')</span></h2>'
+    +'<p class="meta">'+t("justNote")+'</p>'
+    +card(list[0],true,8)
+    +(list.length>1?'<div class="grid" style="margin-top:1rem">'
+      +list.slice(1).map(function(s,i){return card(s,false,i+9)}).join("")+'</div>':"");
+  observeCards();
+}
+function scrollToJustArrived(){
+  var el=document.getElementById("just-arrived");
+  if(el&&el.firstChild)el.scrollIntoView({behavior:document.body.classList.contains("calm")?"auto":"smooth",block:"start"});
+  else window.scrollTo({top:0,behavior:document.body.classList.contains("calm")?"auto":"smooth"});
+}
 function renderHome(){
+  renderJustArrived();
   var el=document.getElementById("home-list");
-  var funnyList=STORIES.filter(function(s){return s.category==="মজার খবর"});
+  /* Just-arrived stories live in their own section under the hero;
+     keep them out of the feed below so nothing shows twice. */
+  var funnyList=STORIES.filter(function(s){return s.category==="মজার খবর"&&!justArrivedSet[s.id]});
   if(filter==="মজার খবর"){
-    if(!funnyList.length){el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">'+t("funnyEmpty")+'</p>';return}
+    if(!funnyList.length){
+      var justFunny=justArrived.some(function(s){return s.category==="মজার খবর"});
+      el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">'+t(justFunny?"justAboveNote":"funnyEmpty")+'</p>';
+      observeCards();return;
+    }
     var fHero=heroIndex(funnyList,freshFunnyOnTop);
     var fRest=funnyList.filter(function(s,i){return i!==fHero});
     el.innerHTML='<h2 class="sec funny-sec font-display">'+t("funnyTitle")+'</h2>'
@@ -1419,8 +1712,8 @@ function renderHome(){
     observeCards();
     return;
   }
-  var visible=STORIES.filter(function(s){return s.category!=="মজার খবর"&&(filter==="সব"||s.category===filter)});
-  if(!visible.length){el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">'+t("catEmpty")+'</p>';return}
+  var visible=STORIES.filter(function(s){return s.category!=="মজার খবর"&&!justArrivedSet[s.id]&&(filter==="সব"||s.category===filter)});
+  if(!visible.length){var justHere=justArrived.some(function(s){return filter==="সব"||s.category===filter});el.innerHTML='<p class="meta" style="text-align:center;padding:3.5rem 0">'+t(justHere?"justAboveNote":"catEmpty")+'</p>';observeCards();return}
   var html="",heroStory=null,featured=null;
   if(filter==="সব"){
     featured=dailyFeatured();
@@ -1433,10 +1726,11 @@ function renderHome(){
     }
   }
   if(filter==="সব"){
-    /* After a refresh the feed is sorted newest-first, so STORIES[0]
-       (newest overall, funny or not) is the hero; before fresh stories
+    /* After a refresh the feed is sorted newest-first, so the newest
+       remaining story is the hero (the just-arrived ones already sit
+       in their own section under the page hero); before fresh stories
        land, the baked hero rotates by date+hour. */
-    if(freshMainOnTop||freshFunnyOnTop)heroStory=STORIES[0];
+    if(freshMainOnTop||freshFunnyOnTop)heroStory=visible[0];
     else heroStory=visible[heroIndex(visible,false)];
     if(heroStory===featured)heroStory=visible[0];
     if(heroStory){
@@ -1842,10 +2136,36 @@ var FEEDS=[
  {name:"কোয়ান্টা ম্যাগাজিন",url:"https://www.quantamagazine.org/feed/",ext:1,light:1},
  {name:"আর্স টেকনিকা",url:"https://feeds.arstechnica.com/arstechnica/science",ext:1,light:1},
  {name:"ওয়্যার্ড",url:"https://www.wired.com/feed/category/science/latest/rss",ext:1,light:1},
+ /* Frequent science sources checked on every refresh (publish many
+    times a day; verified live via rss2json on 2026-12-27). */
+ {name:"আর্থ.কম",url:"https://www.earth.com/feed/",ext:1,light:1,freq:1},
+ {name:"ইন্টারেস্টিং ইঞ্জিনিয়ারিং",url:"https://interestingengineering.com/feed",ext:1,light:1,freq:1},
+ {name:"সাইটেকডেইলি",url:"https://scitechdaily.com/feed/",ext:1,light:1,freq:1},
+ /* More amazing-science sources, incl. other regions, rotating in
+    (see checkForUpdate) so each pull checks fresh sources without
+    bursting the feed reader. All verified via rss2json 2026-12-27. */
+ {name:"সায়েন্স ডেইলি",url:"https://www.sciencedaily.com/rss/strange_offbeat.xml",ext:1,light:1},
+ {name:"জেডএমই সায়েন্স",url:"https://www.zmescience.com/feed/",ext:1,light:1},
+ {name:"ইউনিভার্স টুডে",url:"https://www.universetoday.com/feed/",ext:1,light:1},
+ {name:"ফিউচারিজম",url:"https://futurism.com/feed",ext:1,light:1},
+ {name:"নিউ অ্যাটলাস",url:"https://newatlas.com/index.rss",ext:1,light:1},
+ {name:"অ্যাটলাস অবস্কিউরা",url:"https://www.atlasobscura.com/feeds/latest",ext:1,light:1},
+ {name:"দ্য হিন্দু",url:"https://www.thehindu.com/sci-tech/science/feeder/default.rss",ext:1,light:1},
+ {name:"সিক্সথ টোন",url:"https://www.sixthtone.com/rss",ext:1,light:1},
+ {name:"অস্ট্রেলিয়ান জিওগ্রাফিক",url:"https://www.australiangeographic.com.au/feed/",ext:1,light:1},
+ {name:"সিবিসি",url:"https://rss.cbc.ca/lineup/technology.xml",ext:1,light:1},
+ {name:"মেক্সিকো নিউজ ডেইলি",url:"https://mexiconewsdaily.com/feed/",ext:1,light:1},
  {name:"ইউপিআই",url:"https://rss.upi.com/news/odd_news.rss",funny:1,saver:1},
  {name:"হাফপোস্ট",url:"https://www.huffpost.com/section/weird-news/feed",funny:1},
  {name:"স্মিথসোনিয়ান ম্যাগাজিন",url:"https://www.smithsonianmag.com/rss/smart-news/",funny:1,strict:1},
- {name:"হিন্দুস্তান টাইমস",url:"https://www.hindustantimes.com/feeds/rss/trending/rssfeed.xml",funny:1,strict:1}
+ {name:"হিন্দুস্তান টাইমস",url:"https://www.hindustantimes.com/feeds/rss/trending/rssfeed.xml",funny:1,strict:1},
+ /* Frequent funny/weird sources (verified via rss2json 2026-12-27):
+    Bored Panda and Japan's SoraNews24 publish all day and ride every
+    refresh; The Mirror's weird-news desk and Neatorama rotate in. */
+ {name:"বোর্ড পান্ডা",url:"https://www.boredpanda.com/feed/",funny:1,strict:1,ext:1,light:1,freq:1},
+ {name:"সোরা নিউজ ২৪",url:"https://soranews24.com/feed/",funny:1,strict:1,ext:1,light:1,freq:1},
+ {name:"দ্য মিরর",url:"https://www.mirror.co.uk/news/weird-news/rss.xml",funny:1,ext:1,light:1},
+ {name:"নিটোরামা",url:"https://www.neatorama.com/feed/",funny:1,ext:1,light:1}
 ];
 function showToast(msg){
   var t=document.getElementById("toast");
@@ -2281,9 +2601,12 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
   function capFull(funny){return funny?state.addedFunny>=funnyCap:state.addedMain>=mainCap}
   function insert(story,i){
     var pos=Object.keys(state.insertedIdx).filter(function(k){return +k<i}).length;
+    var inserted=onInsert(story,pos);
+    /* A pick that turned out to be a duplicate never landed, so it
+       must not inflate the announced count or eat a cap slot. */
+    if(inserted&&!inserted.length)return;
     state.insertedIdx[i]=1;state.added++;
     if(story.category==="মজার খবর")state.addedFunny++;else state.addedMain++;
-    onInsert(story,pos);
   }
   var next=0,active=0;
   var done=new Promise(function(resolve){
@@ -2296,6 +2619,11 @@ function translatePicks(picked,mainCap,funnyCap,limit,deadlineMs,onInsert){
           translateItem(c).then(function(story){
             if(!capFull(c.funny))insert(story,i);
           },function(){}).then(function(){
+            active--;state.settled++;delete inFlight[normUrl(c.link)];
+            if(state.settled>=picked.length)resolve(state);else launch();
+          },function(){
+            /* Even if inserting/rendering threw, settle the slot so
+               the refresh can finish and report honestly. */
             active--;state.settled++;delete inFlight[normUrl(c.link)];
             if(state.settled>=picked.length)resolve(state);else launch();
           });
@@ -2427,6 +2755,8 @@ function translateStoryFields(s){
     saveTransCache(s);
     if(s.ts)saveLiveCache([s]);
     updateCardDom(s);
+    if(typeof renderVote==="function"&&voteState.pair&&
+       voteState.pair.some(function(id){return String(id)===String(s.id)}))renderVote();
   });
 }
 function updateCardDom(s){
@@ -2585,8 +2915,20 @@ function loadLiveCache(){
 function sortNewestFirst(){
   STORIES=STORIES.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)});
 }
-function insertStories(fresh,at){
-  if(!fresh.length)return 0;
+function insertStories(fresh,at,batch){
+  /* Only stories that are genuinely not on the page yet count as
+     arrived: dedupe by source link and id against everything shown
+     (and within the batch itself), then return what really landed,
+     so every count the reader hears matches cards they can see. */
+  var seen={},seenId={};
+  STORIES.forEach(function(s){seen[normUrl(s.sourceUrl)]=1;seenId[s.id]=1});
+  fresh=fresh.filter(function(s){
+    if(!s||!s.sourceUrl)return false;
+    var k=normUrl(s.sourceUrl);
+    if(seen[k]||seenId[s.id])return false;
+    seen[k]=1;seenId[s.id]=1;return true;
+  });
+  if(!fresh.length)return [];
   saveLiveCache(fresh);
   /* Fresh stories now lead the list: the hero becomes the freshest one
      and the baked date+hour rotation stops for that section. */
@@ -2595,13 +2937,22 @@ function insertStories(fresh,at){
   });
   STORIES=STORIES.slice(0,at).concat(fresh,STORIES.slice(at));
   sortNewestFirst();applyTransCache();
+  /* The latest refresh's arrivals form the just-arrived section.
+     A superseded batch (an older refresh still landing after a newer
+     pull) goes straight into the feed instead of replacing it. */
+  if(batch&&batch>=justArrivedBatch){
+    if(batch>justArrivedBatch){justArrived=[];justArrivedSet={};justArrivedBatch=batch}
+    fresh.forEach(function(s){
+      if(!justArrivedSet[s.id]){justArrivedSet[s.id]=1;justArrived.push(s)}
+    });
+  }
   updateHeaderDate();
   renderFilters();renderHome();
   if(view==="search")renderSearch();
   if(view==="liked")renderLiked();else renderBottom();
-  return fresh.length;
+  return fresh;
 }
-function prependStories(fresh){return insertStories(fresh,0)}
+function prependStories(fresh,batch){return insertStories(fresh,0,batch)}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function hedged(attempts,hedgeMs){
   return new Promise(function(resolve,reject){
@@ -2650,6 +3001,11 @@ function checkForUpdate(manual,force,announce){
      within a minute share one check. Manual pulls always fetch. */
   if(!manual&&!force&&checkedOnce&&Date.now()-lastCheckAt<60000)return;
   updating=true;checkedOnce=true;lastCheckAt=Date.now();
+  var batch=++arrivalSeq;
+  /* A manual pull starts a fresh just-arrived section: the previous
+     batch returns to the feed below, so whatever the section shows
+     after this pull is exactly what this pull brought. */
+  if(manual){justArrived=[];justArrivedSet={};justArrivedBatch=batch;renderHome()}
   var startedAt=Date.now();
   /* announce (page load): show the small collecting pill over the baked
      content without blocking it, and toast the count when new stories
@@ -2664,7 +3020,8 @@ function checkForUpdate(manual,force,announce){
      the core; Live Science, ScienceAlert, Space.com, New Scientist,
      Popular Science, EarthSky and Guardian Science flagged freq).
      The slower extended sources (ESA, MIT News, Quanta, Ars Technica,
-     Wired) rotate two at a time, so the parallel burst stays inside
+     Wired and the regional/rotating sources) rotate four at a time,
+     so the parallel burst stays inside
      the ~5s budget and rss2json's rate limit while successive pulls
      (and the 15-minute auto-check) still cycle through all of them.
      IFLScience is not wired in: rss2json rejects its feed URLs and
@@ -2673,9 +3030,9 @@ function checkForUpdate(manual,force,announce){
   if(dataSaver)activeFeeds=FEEDS.filter(function(f){return f.saver});
   else{
     var slowFeeds=FEEDS.filter(function(f){return f.ext&&!f.freq}),extPick={},k;
-    for(k=0;k<Math.min(2,slowFeeds.length);k++)
+    for(k=0;k<Math.min(4,slowFeeds.length);k++)
       extPick[slowFeeds[(extWindow+k)%slowFeeds.length].url]=1;
-    extWindow=(extWindow+2)%Math.max(1,slowFeeds.length);
+    extWindow=(extWindow+4)%Math.max(1,slowFeeds.length);
     activeFeeds=FEEDS.filter(function(f){return !f.ext||f.freq||extPick[f.url]});
   }
   /* Core and funny feeds go first; the rest follow. Fetches run a few
@@ -2689,7 +3046,7 @@ function checkForUpdate(manual,force,announce){
   var feedsDone=new Promise(function(resolve){
     var nextFeed=0,activeCount=0;
     function launchFeeds(){
-      while(activeCount<8&&nextFeed<activeFeeds.length){
+      while(activeCount<12&&nextFeed<activeFeeds.length){
         (function(i){
           activeCount++;
           fetchFeed(activeFeeds[i]).then(function(items){
@@ -2811,26 +3168,38 @@ function checkForUpdate(manual,force,announce){
        ~5.2s from the pull with whatever has arrived; the rest keep
        arriving in the background and a final toast reports the total. */
     var feedbackWanted=manual||manualWanted;manualWanted=false;
-    var editionAdded=prependStories(editionNew);
-    var editionFunny=editionNew.filter(function(x){return x.category==="মজার খবর"}).length;
+    var editionInserted=prependStories(editionNew,batch);
+    var editionAdded=editionInserted.length;
     if(feedsOk>0||editionAdded>0)markUpdated();
     var toasted=0,scrolled=false;
     function totalAdded(st){return editionAdded+st.added}
-    function totalFunny(st){return editionFunny+st.addedFunny}
     function toastAdded(st){
-      var total=totalAdded(st);
+      /* A newer pull has superseded this refresh: its own toast will
+         speak for the section now on screen, so stay silent here. */
+      if(batch<arrivalSeq)return;
+      /* Announce exactly the cards standing in the just-arrived
+         section — never a number the reader cannot find on screen. */
+      var list=(justArrivedBatch===batch)?justArrived:[];
+      var total=list.length;
       if(total<=toasted)return;
       toasted=total;failRetries=0;clearTimeout(retryTimer);
       markUpdated();
-      showToast(t("newStories1")+num(total)+t("newStories2")+(totalFunny(st)?t("newFunny1")+num(totalFunny(st))+t("newFunny2"):""));
+      var funny=list.filter(function(x){return x.category==="মজার খবর"}).length;
+      showToast(t("newStories1")+num(total)+t("newStories2")+(funny?t("newFunny1")+num(funny)+t("newFunny2"):""));
       if(feedbackWanted&&!scrolled&&view==="home"){
-        scrolled=true;
-        window.scrollTo({top:0,behavior:document.body.classList.contains("calm")?"auto":"smooth"});
+        scrolled=true;scrollToJustArrived();
       }
     }
+    if(editionAdded>0&&feedbackWanted&&view==="home"){scrolled=true;scrollToJustArrived()}
     var deadlineMs=Math.max(1500,startedAt+5200-Date.now());
     var run=translatePicks(picked,mainCap,funnyCap,dataSaver?2:3,deadlineMs,function(story,pos){
-      insertStories([story],editionAdded+pos);
+      var inserted=insertStories([story],editionAdded+pos,batch);
+      /* Land the reader on the new stories as the first one arrives,
+         instead of leaving them at the top wondering where they are. */
+      if(inserted.length&&feedbackWanted&&!scrolled&&view==="home"){
+        scrolled=true;scrollToJustArrived();
+      }
+      return inserted;
     });
     run.done.then(function(st){
       if(totalAdded(st)>0){toastAdded(st);return}
@@ -2885,6 +3254,7 @@ function cancelPull(){
 }
 function pullBegin(x,y,target,pointerId){
   if(pullStartY!==null)return;
+  if(view!=="home")return; /* refresh feedback lives on the home feed */
   if(updating||document.body.classList.contains("intro-lock"))return;
   if(!atPageTop())return;
   if(target&&target.closest&&target.closest("nav.bottom,#intro,#lightbox,#lang-chooser,input,textarea,select"))return;
