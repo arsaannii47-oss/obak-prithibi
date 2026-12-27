@@ -47,8 +47,6 @@
    for the choice. The animation itself plays on the first visit only. */
 try{
   var savedLang=window.localStorage?localStorage.getItem("obak-prithibi-lang-v1"):null;
-  var savedDesign=window.localStorage?localStorage.getItem("obak-prithibi-design-v1"):null;
-  document.documentElement.setAttribute("data-design",["golden","cosmic","editorial","nature","neon","minimal"].indexOf(savedDesign)>=0?savedDesign:"golden");
   if(savedLang==="en"){document.documentElement.className+=" lang-en";document.documentElement.lang="en"}
   else if(savedLang!=="bn")document.documentElement.className+=" lang-pending";
   if(window.localStorage&&localStorage.getItem("obak-prithibi-intro-seen")==="1")document.documentElement.className+=" intro-seen";
@@ -160,8 +158,6 @@ article.card.math-card{contain-intrinsic-block-size:auto 430px}
 .math-foot{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
 .math-next{margin-top:0}
 .math-count{color:var(--dim);font-size:.92rem;font-weight:600}
-html[data-design]:not([data-design="golden"]) .formula{background:var(--d-chip);color:var(--d-accent);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .math-count{color:var(--d-muted)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
 .react{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.35rem .85rem;border:1px solid rgba(212,175,55,.45);background:rgba(13,18,36,.55);color:#efe3c2;font-weight:600;font-size:1rem;line-height:1.2}
 .react .cnt{font-size:.9rem;color:#f9e29c}
@@ -358,124 +354,6 @@ body.lang-lock{overflow:hidden}
 .otd-tag.active{background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;border-color:transparent}
 .chip.otd-chip{border-color:rgba(212,175,55,.65)}
 #otd-sec.otd-selected{outline:2px solid rgba(245,197,66,.85);outline-offset:2px;box-shadow:0 0 0 4px rgba(245,197,66,.15),0 18px 44px rgba(0,0,0,.35)}
-html[data-design]:not([data-design="golden"]) .otd-tag{color:var(--d-accent);border-color:var(--d-accent);background:var(--d-chip)}
-html[data-design]:not([data-design="golden"]) .otd-tag.active{background:var(--d-accent);color:var(--d-accent-ink);border-color:transparent}
-html[data-design]:not([data-design="golden"]) .chip.otd-chip{border-color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) #otd-sec.otd-selected{outline-color:var(--d-accent);box-shadow:0 0 0 4px var(--d-border),var(--d-shadow)}
-html[data-design]:not([data-design="golden"]) #vote-sec,html[data-design]:not([data-design="golden"]) #otd-sec{border-radius:var(--d-radius)}
-html[data-design]:not([data-design="golden"]) #vote-sec h2,html[data-design]:not([data-design="golden"]) #otd-sec h2{color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .vote-sub,html[data-design]:not([data-design="golden"]) .otd-sub,html[data-design]:not([data-design="golden"]) .otd-text{color:var(--d-soft)}
-html[data-design]:not([data-design="golden"]) .vote-choice{background:var(--d-card);border-color:var(--d-border);color:var(--d-ink);box-shadow:var(--d-shadow)}
-html[data-design]:not([data-design="golden"]) .vote-choice .v-btn,html[data-design]:not([data-design="golden"]) .v-crown{background:var(--d-accent);color:var(--d-accent-ink)}
-html[data-design]:not([data-design="golden"]) .v-fill{background:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .v-pct{color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .v-record,html[data-design]:not([data-design="golden"]) .vote-note,html[data-design]:not([data-design="golden"]) .otd-ago{color:var(--d-muted)}
-/* ---- Design demos: six live looks, switchable in one tap ----
-   Golden Glass is the original; the other five restyle layout,
-   typography and components through the --d-* variables below.
-   The choice is saved on this device (see DESIGN_KEY in the script). */
-html[data-design="golden"]{--d-accent:#f5c542}
-#design-demo{margin-top:1.25rem;border-radius:28px;padding:1.25rem}
-#design-demo h2{color:#f9e29c;font-size:1.45rem;margin:0;display:flex;gap:.5rem;align-items:center}
-#design-demo .design-sub{color:#efe3c2;line-height:1.65;margin:.5rem 0 0}
-.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:1rem}
-@media(min-width:640px){.design-grid{grid-template-columns:1fr 1fr 1fr}}
-.demo-card{text-align:left;border-radius:20px;padding:.7rem;background:rgba(140,140,160,.1);border:2px solid transparent;color:inherit;display:flex;flex-direction:column;gap:.5rem;min-height:0}
-.demo-card.active{border-color:var(--d-accent,#f5c542);box-shadow:0 10px 26px rgba(0,0,0,.28)}
-.demo-prev{display:flex;flex-direction:column;gap:6px;height:88px;border-radius:14px;padding:10px;overflow:hidden;background:var(--pv-bg);border:1px solid var(--pv-border,transparent)}
-.pv-hero{display:block;height:28px;border-radius:var(--pv-r,10px);background:var(--pv-hero)}
-.pv-line{display:block;height:7px;width:88%;border-radius:99px;background:var(--pv-line);opacity:.75}
-.pv-line.short{width:62%}
-.pv-row{display:flex;gap:6px;align-items:center;margin-top:auto}
-.pv-chip{display:block;width:34px;height:14px;border-radius:99px;background:var(--pv-accent)}
-.pv-chip.alt{background:var(--pv-line);opacity:.55}
-.pv-dot{display:block;width:14px;height:14px;border-radius:50%;background:var(--pv-accent);margin-left:auto}
-.pv-golden{--pv-bg:#0b0e1a;--pv-hero:linear-gradient(120deg,#3a2c07,#d4af37 60%,#7a5b06);--pv-line:#c3b28c;--pv-accent:#f5c542;--pv-border:rgba(212,175,55,.5)}
-.pv-cosmic{--pv-bg:#050b24;--pv-hero:linear-gradient(120deg,#0ea5e9,#1d4ed8 60%,#312e81);--pv-line:#7ea6e0;--pv-accent:#38bdf8;--pv-r:14px;--pv-border:rgba(56,189,248,.45)}
-.pv-editorial{--pv-bg:#f7f2e7;--pv-hero:#fffdf7;--pv-line:#8a7f68;--pv-accent:#b91c1c;--pv-r:3px;--pv-border:#ddd2bd}
-.pv-editorial .pv-hero{border-top:5px solid #1a1712;border-bottom:1px solid #ddd2bd}
-.pv-nature{--pv-bg:#e9f5e9;--pv-hero:linear-gradient(120deg,#bbf7d0,#4ade80);--pv-line:#7fae8a;--pv-accent:#15803d;--pv-r:16px 16px 16px 4px;--pv-border:#bfe0c4}
-.pv-neon{--pv-bg:#070312;--pv-hero:linear-gradient(120deg,#22d3ee,#a855f7 55%,#ec4899);--pv-line:#8b7bb8;--pv-accent:#e879f9;--pv-r:10px;--pv-border:rgba(232,121,249,.55)}
-.pv-minimal{--pv-bg:#f8fafc;--pv-hero:#ffffff;--pv-line:#b6c2d2;--pv-accent:#2563eb;--pv-r:8px;--pv-border:#e2e8f0}
-.demo-name{font-weight:700;font-size:1.02rem;line-height:1.35}
-.demo-desc{font-size:.86rem;line-height:1.5;opacity:.78;flex:1}
-.demo-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.demo-try{font-weight:700;font-size:.9rem;color:var(--d-accent,#f5c542)}
-.demo-now{display:none;font-size:.8rem;font-weight:700;border-radius:99px;padding:.15rem .6rem;background:var(--d-accent,#f5c542);color:#1c1503}
-.demo-card.active .demo-now{display:inline-block}
-.demo-card.active .demo-try{display:none}
-#design-current{font-weight:700}
-.design-jump-btn{margin-left:.5rem}
-@media(max-width:560px){.design-jump-btn{margin-left:0;margin-top:.6rem}}
-/* Theme variables */
-html[data-design="cosmic"]{--d-bg:radial-gradient(1000px 600px at 85% -10%,rgba(56,189,248,.22),transparent 60%),radial-gradient(900px 700px at -15% 30%,rgba(29,78,216,.4),transparent 60%),#050b24;--d-ink:#eaf2ff;--d-soft:#d3e2fa;--d-muted:#a8bce0;--d-accent:#38bdf8;--d-accent-ink:#04121f;--d-card:rgba(13,27,62,.86);--d-chip:#122452;--d-border:rgba(56,189,248,.38);--d-hero:linear-gradient(120deg,rgba(5,20,52,.88),rgba(14,60,120,.55) 60%,rgba(56,189,248,.18));--d-title:linear-gradient(100deg,#bae6fd,#38bdf8 50%,#818cf8);--d-radius:28px;--d-shadow:0 16px 38px rgba(0,0,0,.45);--d-lesson-bg:rgba(45,212,191,.12);--d-lesson-ink:#5eead4;--d-funny-bg:rgba(45,212,191,.14);--d-funny-ink:#99f6e4;--d-nav:rgba(8,20,48,.92);--d-pill:linear-gradient(180deg,#7dd3fc,#0284c7);--d-pill-ink:#04121f;--d-earth-opacity:.9;--d-earth-filter:hue-rotate(18deg) saturate(1.25);--d-shade:linear-gradient(180deg,rgba(5,11,36,.4),rgba(5,11,36,.72) 55%,rgba(5,11,36,.88))}
-html[data-design="editorial"]{--d-bg:#f7f2e7;--d-ink:#1a1712;--d-soft:#3d372c;--d-muted:#6b6252;--d-accent:#b91c1c;--d-accent-ink:#ffffff;--d-card:#fffdf7;--d-chip:#efe7d6;--d-border:#ddd2bd;--d-hero:#fffdf7;--d-title:linear-gradient(100deg,#1a1712,#1a1712);--d-radius:6px;--d-shadow:0 2px 12px rgba(60,45,20,.1);--d-lesson-bg:#eef4e8;--d-lesson-ink:#3f6212;--d-funny-bg:#e6f4f1;--d-funny-ink:#0f766e;--d-nav:#fffdf7;--d-pill:#b91c1c;--d-pill-ink:#ffffff;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
-html[data-design="nature"]{--d-bg:linear-gradient(180deg,#e9f5e9,#f7fbf0 55%,#eef7ee);--d-ink:#17351f;--d-soft:#2c4a34;--d-muted:#55705c;--d-accent:#15803d;--d-accent-ink:#ffffff;--d-card:#ffffff;--d-chip:#e2f2e2;--d-border:#bfe0c4;--d-hero:linear-gradient(120deg,#ffffff,#dcf2dc 65%,#bbf7d0);--d-title:linear-gradient(100deg,#14532d,#16a34a 60%,#65a30d);--d-radius:30px;--d-shadow:0 12px 30px rgba(21,101,52,.14);--d-lesson-bg:#e8f7e8;--d-lesson-ink:#166534;--d-funny-bg:#e0f2fe;--d-funny-ink:#0369a1;--d-nav:rgba(255,255,255,.94);--d-pill:linear-gradient(180deg,#22c55e,#15803d);--d-pill-ink:#ffffff;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
-html[data-design="neon"]{--d-bg:radial-gradient(1000px 620px at 85% -10%,rgba(168,85,247,.3),transparent 60%),radial-gradient(900px 700px at -15% 35%,rgba(236,72,153,.18),transparent 60%),#070312;--d-ink:#f5efff;--d-soft:#e2d7fb;--d-muted:#b8a8d9;--d-accent:#e879f9;--d-accent-ink:#2a0633;--d-card:rgba(20,10,46,.9);--d-chip:#22104a;--d-border:rgba(232,121,249,.45);--d-hero:linear-gradient(120deg,rgba(24,6,54,.92),rgba(88,28,135,.55) 60%,rgba(190,24,93,.35));--d-title:linear-gradient(100deg,#22d3ee,#a855f7 55%,#ec4899);--d-radius:18px;--d-shadow:0 0 0 1px rgba(232,121,249,.12),0 14px 36px rgba(88,28,135,.45);--d-lesson-bg:rgba(34,211,238,.12);--d-lesson-ink:#67e8f9;--d-funny-bg:rgba(34,211,238,.14);--d-funny-ink:#a5f3fc;--d-nav:rgba(14,6,34,.94);--d-pill:linear-gradient(90deg,#a855f7,#ec4899);--d-pill-ink:#ffffff;--d-earth-opacity:.32;--d-earth-filter:hue-rotate(45deg) saturate(1.5);--d-shade:linear-gradient(180deg,rgba(7,3,18,.55),rgba(7,3,18,.8) 55%,rgba(7,3,18,.92))}
-html[data-design="minimal"]{--d-bg:#f8fafc;--d-ink:#0f172a;--d-soft:#334155;--d-muted:#64748b;--d-accent:#2563eb;--d-accent-ink:#ffffff;--d-card:#ffffff;--d-chip:#eef2f7;--d-border:#e2e8f0;--d-hero:#ffffff;--d-title:linear-gradient(100deg,#0f172a,#0f172a);--d-radius:16px;--d-shadow:0 4px 18px rgba(15,23,42,.07);--d-lesson-bg:#eff6ff;--d-lesson-ink:#1d4ed8;--d-funny-bg:#ecfdf5;--d-funny-ink:#047857;--d-nav:rgba(255,255,255,.96);--d-pill:#dbeafe;--d-pill-ink:#1e3a8a;--d-earth-opacity:0;--d-earth-filter:none;--d-shade:transparent}
-/* Generic themed restyle (every demo except the original golden) */
-html[data-design]:not([data-design="golden"]) body{background:var(--d-bg);color:var(--d-ink)}
-html[data-design]:not([data-design="golden"]) #earth-bg img{opacity:var(--d-earth-opacity);filter:var(--d-earth-filter)}
-html[data-design]:not([data-design="golden"]) #earth-bg .earth-shade{background:var(--d-shade)}
-html[data-design]:not([data-design="golden"]) body.saver #earth-bg img{opacity:calc(var(--d-earth-opacity)*.5)}
-html[data-design]:not([data-design="golden"]) .glass,html[data-design]:not([data-design="golden"]) article.card,html[data-design]:not([data-design="golden"]) .panel,html[data-design]:not([data-design="golden"]) .empty,html[data-design]:not([data-design="golden"]) .searchbox{background:var(--d-card);border-color:var(--d-border);box-shadow:var(--d-shadow);color:var(--d-ink)}
-html[data-design]:not([data-design="golden"]) article.card,html[data-design]:not([data-design="golden"]) .panel,html[data-design]:not([data-design="golden"]) .empty,html[data-design]:not([data-design="golden"]) .hero,html[data-design]:not([data-design="golden"]) #design-demo{border-radius:var(--d-radius)}
-html[data-design]:not([data-design="golden"]) .hero{background:var(--d-hero)}
-html[data-design]:not([data-design="golden"]) .gold-text{background:var(--d-title);-webkit-background-clip:text;background-clip:text;color:transparent}
-html[data-design]:not([data-design="golden"]) .kicker,html[data-design]:not([data-design="golden"]) h2.sec,html[data-design]:not([data-design="golden"]) .dayhead h2,html[data-design]:not([data-design="golden"]) .source,html[data-design]:not([data-design="golden"]) .morebtn,html[data-design]:not([data-design="golden"]) .clearbtn,html[data-design]:not([data-design="golden"]) #design-demo h2{color:var(--d-accent)!important}
-html[data-design]:not([data-design="golden"]) .lead,html[data-design]:not([data-design="golden"]) .summary,html[data-design]:not([data-design="golden"]) .lesson p,html[data-design]:not([data-design="golden"]) #design-demo .design-sub{color:var(--d-soft)}
-html[data-design]:not([data-design="golden"]) .meta,html[data-design]:not([data-design="golden"]) .place,html[data-design]:not([data-design="golden"]) footer,html[data-design]:not([data-design="golden"]) .row .txt p,html[data-design]:not([data-design="golden"]) .dayhead span{color:var(--d-muted)}
-html[data-design]:not([data-design="golden"]) h2.sec,html[data-design]:not([data-design="golden"]) .dayhead,html[data-design]:not([data-design="golden"]) footer,html[data-design]:not([data-design="golden"]) .view>p.meta,html[data-design]:not([data-design="golden"]) .view>label.meta{text-shadow:none}
-html[data-design]:not([data-design="golden"]) .card h3,html[data-design]:not([data-design="golden"]) .row .txt b,html[data-design]:not([data-design="golden"]) .empty h3{color:var(--d-ink)}
-html[data-design]:not([data-design="golden"]) .gold-rule{background:linear-gradient(90deg,transparent,var(--d-accent),transparent)}
-html[data-design]:not([data-design="golden"]) .brand .logo{border-color:var(--d-accent);box-shadow:var(--d-shadow)}
-html[data-design]:not([data-design="golden"]) .chip{background:var(--d-chip);color:var(--d-ink);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .chip.active,html[data-design]:not([data-design="golden"]) .goldbtn,html[data-design]:not([data-design="golden"]) .feat-badge,html[data-design]:not([data-design="golden"]) .new-badge,html[data-design]:not([data-design="golden"]) .lang-seg button.active,html[data-design]:not([data-design="golden"]) .react.on,html[data-design]:not([data-design="golden"]) #pull-ind.ready{background:var(--d-accent);color:var(--d-accent-ink);border-color:transparent}
-html[data-design]:not([data-design="golden"]) .react.on .cnt{color:var(--d-accent-ink)}
-html[data-design]:not([data-design="golden"]) .cat{background:var(--d-chip);color:var(--d-accent);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .cat.funny{background:var(--d-funny-bg);color:var(--d-funny-ink);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) h2.sec.funny-sec{color:var(--d-funny-ink)!important}
-html[data-design]:not([data-design="golden"]) .heart{color:var(--d-accent);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .heart.on svg{fill:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .lesson{background:var(--d-lesson-bg);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .lesson b{color:var(--d-lesson-ink)}
-html[data-design]:not([data-design="golden"]) .react,html[data-design]:not([data-design="golden"]) .sharebtn,html[data-design]:not([data-design="golden"]) .tg-btn,html[data-design]:not([data-design="golden"]) .streak,html[data-design]:not([data-design="golden"]) .lang-seg button{background:var(--d-chip);color:var(--d-ink);border-color:var(--d-border);box-shadow:none}
-html[data-design]:not([data-design="golden"]) .react .cnt{color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .sharebtn svg,html[data-design]:not([data-design="golden"]) .tg-btn svg{color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .card-img{border-color:var(--d-border);background:var(--d-chip)}
-html[data-design]:not([data-design="golden"]) .searchbox{color:var(--d-accent)}
-html[data-design]:not([data-design="golden"]) .searchbox input{color:var(--d-ink)}
-html[data-design]:not([data-design="golden"]) .searchbox input::placeholder{color:var(--d-muted)}
-html[data-design]:not([data-design="golden"]) .row+.row{border-top-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .switch{background:var(--d-chip);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .switch[aria-checked="true"]{background:var(--d-accent);border-color:transparent}
-html[data-design]:not([data-design="golden"]) nav.bottom .bar{background:var(--d-nav);border:1px solid var(--d-border);box-shadow:var(--d-shadow)}
-html[data-design]:not([data-design="golden"]) nav.bottom .pill{background:var(--d-pill);border-color:transparent;box-shadow:var(--d-shadow)}
-html[data-design]:not([data-design="golden"]) nav.bottom button{color:var(--d-muted)}
-html[data-design]:not([data-design="golden"]) nav.bottom button.active{color:var(--d-pill-ink)}
-html[data-design]:not([data-design="golden"]) #toast,html[data-design]:not([data-design="golden"]) #pull-ind{background:var(--d-card);color:var(--d-ink);border-color:var(--d-border)}
-html[data-design]:not([data-design="golden"]) .demo-now{color:var(--d-accent-ink)}
-html[data-design]:not([data-design="golden"]) .panel b.font-display{color:var(--d-ink)!important}
-/* Per-demo layout & typography character */
-html[data-design="cosmic"] .font-display,html[data-design="neon"] .font-display,html[data-design="minimal"] .font-display{font-family:"Hind Siliguri",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
-html[data-design="cosmic"] .hero .inner{text-align:center}
-html[data-design="cosmic"] .brand{flex-direction:column;gap:.6rem}
-html[data-design="cosmic"] .lead,html[data-design="cosmic"] .meta{margin-left:auto;margin-right:auto}
-html[data-design="cosmic"] .filters{justify-content:center}
-html[data-design="cosmic"] .grid{gap:1.25rem}
-html[data-design="editorial"] .hero{border-top:6px solid var(--d-ink)}
-html[data-design="editorial"] .brand .logo{border-radius:6px}
-html[data-design="editorial"] article.card{border-top:4px solid var(--d-ink)}
-html[data-design="editorial"] .chip,html[data-design="editorial"] .cat,html[data-design="editorial"] .lesson,html[data-design="editorial"] .card-img{border-radius:4px}
-html[data-design="editorial"] nav.bottom .bar,html[data-design="editorial"] nav.bottom .pill,html[data-design="editorial"] nav.bottom button{border-radius:6px}
-html[data-design="editorial"] .kicker{letter-spacing:.06em}
-html[data-design="nature"] article.card,html[data-design="nature"] .hero{border-radius:32px 32px 32px 10px}
-html[data-design="nature"] .brand .logo{border-width:3px}
-html[data-design="neon"] .kicker{letter-spacing:.16em;text-transform:uppercase}
-html[data-design="neon"] .chip,html[data-design="neon"] .cat,html[data-design="neon"] .react,html[data-design="neon"] .sharebtn{border-radius:12px}
-html[data-design="minimal"] .hero{box-shadow:none}
-html[data-design="minimal"] h1{font-size:2.3rem}
-@media(min-width:640px){html[data-design="minimal"] h1{font-size:2.9rem}}
 </style>
 </head>
 <body>
@@ -535,7 +413,7 @@ html[data-design="minimal"] h1{font-size:2.3rem}
       <p class="meta" id="meta-count"></p>
       <p class="meta" id="meta-updated">সর্বশেষ হালনাগাদ: আনা হচ্ছে…</p>
       <p class="streak" id="streak" hidden></p><br/>
-      <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><button type="button" class="tg-btn design-jump-btn" id="design-jump">✦ <span id="design-jump-text">নতুন ডিজাইন ডেমো দেখো</span> ↓</button>
+      <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a>
     </div>
   </header>
   <section id="just-arrived" aria-label="এইমাত্র এসেছে"></section>
@@ -547,18 +425,6 @@ html[data-design="minimal"] h1{font-size:2.3rem}
   </section>
   <section id="vote-sec" class="glass rise" aria-label="অবাক ভোট"></section>
   <section id="otd-sec" class="glass rise" aria-label="আজকের তারিখে ইতিহাসে"></section>
-  <section id="design-demo" class="glass rise" aria-label="নতুন ডিজাইন ডেমো">
-    <h2 class="font-display" id="design-title">✦ নতুন ডিজাইন ডেমো</h2>
-    <p class="design-sub" id="design-sub">ছয়টা ডিজাইন সাজিয়ে দিলাম। যেকোনোটায় চাপ দিলেই পুরো ওয়েবসাইট সঙ্গে সঙ্গে সেই লুকে বদলে যাবে — স্ক্রল করে কার্ড আর নিচের বারটাও দেখে নাও। যেটা সবচেয়ে ভালো লাগবে, সেটাই রেখে দাও; এই ডিভাইসে সেভ থাকবে।</p>
-    <div class="design-grid">
-      <button type="button" class="demo-card" data-design-choice="golden" aria-pressed="false"><span class="demo-prev pv-golden" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">সোনালি কাচ</span><span class="demo-desc">এখনকার ডিজাইন — সোনালি আভা, কাচের কার্ড আর পেছনে পৃথিবী</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      <button type="button" class="demo-card" data-design-choice="cosmic" aria-pressed="false"><span class="demo-prev pv-cosmic" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">নীল মহাকাশ</span><span class="demo-desc">গভীর নীল আকাশ, তারার আভা, মাঝখানে সাজানো বড় হিরো</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      <button type="button" class="demo-card" data-design-choice="editorial" aria-pressed="false"><span class="demo-prev pv-editorial" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">পত্রিকা</span><span class="demo-desc">সাদা কাগজে কালো কালি আর লাল ছোঁয়া — খবরের কাগজের মতো</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      <button type="button" class="demo-card" data-design-choice="nature" aria-pressed="false"><span class="demo-prev pv-nature" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">প্রকৃতি</span><span class="demo-desc">হালকা সবুজ, নরম গোল কার্ড — শান্ত আর সতেজ</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      <button type="button" class="demo-card" data-design-choice="neon" aria-pressed="false"><span class="demo-prev pv-neon" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">নিয়ন রাত</span><span class="demo-desc">কালো পটভূমিতে বেগুনি-গোলাপি নিয়ন ঝলক, আধুনিক লুক</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      <button type="button" class="demo-card" data-design-choice="minimal" aria-pressed="false"><span class="demo-prev pv-minimal" aria-hidden="true"><i class="pv-hero"></i><i class="pv-line"></i><i class="pv-line short"></i><span class="pv-row"><i class="pv-chip"></i><i class="pv-chip alt"></i><i class="pv-dot"></i></span></span><span class="demo-name">মিনিমাল সাদা</span><span class="demo-desc">পরিষ্কার সাদা, হালকা ছায়া — পড়তে সবচেয়ে সহজ</span><span class="demo-foot"><span class="demo-try">এটা দেখো →</span><span class="demo-now">✓ এখন চলছে</span></span></button>
-      </div>
-  </section>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
   <div id="home-list"></div>
   <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, আর্থ.কম, সাইটেকডেইলি, ইন্টারেস্টিং ইঞ্জিনিয়ারিং, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, ইউনিভার্স টুডে, জেডএমই সায়েন্স, ফিউচারিজম, নিউ অ্যাটলাস, অ্যাটলাস অবস্কিউরা, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা, ওয়্যার্ড, ভারতের দ্য হিন্দু, চীনের সিক্সথ টোন, জাপানের সোরা নিউজ ২৪, অস্ট্রেলিয়ান জিওগ্রাফিক, কানাডার সিবিসি, মেক্সিকো নিউজ ডেইলি, বোর্ড পান্ডা, দ্য মিরর ও নিটোরামা থেকে।</p></footer>
@@ -589,12 +455,6 @@ html[data-design="minimal"] h1{font-size:2.3rem}
         <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
         <button type="button" data-lang="en" aria-pressed="false">English</button>
       </div></div>
-  </div>
-  <div class="panel glass" style="padding:1.25rem">
-    <b class="font-display" id="design-set-title" style="color:#fff6dd;font-size:1.1rem">ওয়েবসাইটের ডিজাইন</b>
-    <p class="meta" id="design-set-desc">ছয়টা ডিজাইন ডেমো থেকে পছন্দেরটা বেছে নাও — সঙ্গে সঙ্গে পুরো সাইট বদলে যাবে আর এই ডিভাইসে সেভ থাকবে।</p>
-    <p class="meta"><span id="design-current-label">এখন চলছে:</span> <span id="design-current">সোনালি কাচ</span></p>
-    <button type="button" class="goldbtn" id="design-set-btn">ডিজাইন ডেমো দেখো</button>
   </div>
   <div class="panel glass">
     <div class="row"><div class="txt"><b id="set-large-t">বড় লেখা</b><p id="set-large-d">সব লেখা একটু বড় করে দেখাবে</p></div>
@@ -697,12 +557,6 @@ bn:{
  likedTitle:"পছন্দের পোস্ট",likedIntro:"কোনো ঘটনায় হৃদয়ের বোতামে চাপ দিলেই সেটা এখানে জমা থাকে।",
  settingsTitle:"সেটিংস",langSetTitle:"ভাষা",
  langSetDesc:"পুরো সাইট কোন ভাষায় দেখাবে — সঙ্গে সঙ্গে বদলে যাবে, আর এই ডিভাইসে সেভ থাকবে",
- designTitle:"✦ নতুন ডিজাইন ডেমো",designJump:"নতুন ডিজাইন ডেমো দেখো",
- designSub:"ছয়টা ডিজাইন সাজিয়ে দিলাম। যেকোনোটায় চাপ দিলেই পুরো ওয়েবসাইট সঙ্গে সঙ্গে সেই লুকে বদলে যাবে — স্ক্রল করে কার্ড আর নিচের বারটাও দেখে নাও। যেটা সবচেয়ে ভালো লাগবে, সেটাই রেখে দাও; এই ডিভাইসে সেভ থাকবে।",
- designTry:"এটা দেখো →",designNow:"✓ এখন চলছে",designToast:"ডিজাইন বদলে গেছে: ",
- designSetTitle:"ওয়েবসাইটের ডিজাইন",
- designSetDesc:"ছয়টা ডিজাইন ডেমো থেকে পছন্দেরটা বেছে নাও — সঙ্গে সঙ্গে পুরো সাইট বদলে যাবে আর এই ডিভাইসে সেভ থাকবে।",
- designCurrentLabel:"এখন চলছে:",designSetBtn:"ডিজাইন ডেমো দেখো",designAria:" ডিজাইনটা পুরো সাইটে দেখো",
  largeText:"বড় লেখা",largeDesc:"সব লেখা একটু বড় করে দেখাবে",
  calmText:"শান্ত অ্যানিমেশন",calmDesc:"নড়াচড়া আর ঝলকানি বন্ধ রাখবে",
  saverText:"ডেটা সেভার",
@@ -777,12 +631,6 @@ en:{
  likedTitle:"Liked posts",likedIntro:"Tap the heart on any story and it will be saved here.",
  settingsTitle:"Settings",langSetTitle:"Language",
  langSetDesc:"The language for the whole site — it changes at once and stays saved on this device",
- designTitle:"✦ New design demos",designJump:"See the new design demos",
- designSub:"Here are six designs to try. Tap any one and the whole website changes to that look at once — scroll down to see the cards and the bottom bar too. Keep the one you like best; it stays saved on this device.",
- designTry:"Try this →",designNow:"✓ Now showing",designToast:"Design changed: ",
- designSetTitle:"Website design",
- designSetDesc:"Pick your favourite from the six design demos — the whole site changes at once and stays saved on this device.",
- designCurrentLabel:"Now showing:",designSetBtn:"See the design demos",designAria:" — preview this design on the whole site",
  largeText:"Large text",largeDesc:"Makes all the text a little bigger",
  calmText:"Calm animation",calmDesc:"Stops movement and flashing",
  saverText:"Data saver",
@@ -955,11 +803,6 @@ function applyStaticLang(){
   setText("liked-title",t("likedTitle"));setText("liked-intro",t("likedIntro"));
   setText("settings-title",t("settingsTitle"));
   setText("lang-set-title",t("langSetTitle"));setText("lang-set-desc",t("langSetDesc"));
-  setText("design-title",t("designTitle"));setText("design-sub",t("designSub"));
-  setText("design-jump-text",t("designJump"));
-  setText("design-set-title",t("designSetTitle"));setText("design-set-desc",t("designSetDesc"));
-  setText("design-current-label",t("designCurrentLabel"));setText("design-set-btn",t("designSetBtn"));
-  if(typeof renderDesign==="function")renderDesign();
   setText("set-large-t",t("largeText"));setText("set-large-d",t("largeDesc"));
   setText("set-calm-t",t("calmText"));setText("set-calm-d",t("calmDesc"));
   setText("set-saver-t",t("saverText"));
@@ -1065,67 +908,6 @@ document.getElementById("lang-chooser").addEventListener("keydown",function(e){
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 
-
-/* ---- Design demos: six live looks for the whole site ----
-   Tapping a demo card restyles everything at once (hero, cards,
-   bottom bar, settings) and saves the choice on this device, so
-   the favourite look is still there on the next visit. */
-var DESIGN_KEY="obak-prithibi-design-v1";
-var DESIGNS={
- golden:{bn:["সোনালি কাচ","এখনকার ডিজাইন — সোনালি আভা, কাচের কার্ড আর পেছনে পৃথিবী"],en:["Golden Glass","The current design — golden glow, glass cards and Earth behind everything"],theme:"#0b0e1a",scheme:"dark"},
- cosmic:{bn:["নীল মহাকাশ","গভীর নীল আকাশ, তারার আভা, মাঝখানে সাজানো বড় হিরো"],en:["Cosmic Blue","Deep blue sky, starlight glow and a centred hero"],theme:"#050b24",scheme:"dark"},
- editorial:{bn:["পত্রিকা","সাদা কাগজে কালো কালি আর লাল ছোঁয়া — খবরের কাগজের মতো"],en:["Newspaper","Black ink and a touch of red on paper white — like a printed newspaper"],theme:"#f7f2e7",scheme:"light"},
- nature:{bn:["প্রকৃতি","হালকা সবুজ, নরম গোল কার্ড — শান্ত আর সতেজ"],en:["Nature Fresh","Soft greens and rounded cards — calm and fresh"],theme:"#e9f5e9",scheme:"light"},
- neon:{bn:["নিয়ন রাত","কালো পটভূমিতে বেগুনি-গোলাপি নিয়ন ঝলক, আধুনিক লুক"],en:["Neon Night","Purple-pink neon glow on black — a modern night look"],theme:"#070312",scheme:"dark"},
- minimal:{bn:["মিনিমাল সাদা","পরিষ্কার সাদা, হালকা ছায়া — পড়তে সবচেয়ে সহজ"],en:["Clean Minimal","Clean white and soft shadows — the easiest to read"],theme:"#ffffff",scheme:"light"}
-};
-var DESIGN=document.documentElement.getAttribute("data-design");
-if(!DESIGNS[DESIGN])DESIGN="golden";
-function designName(k){return DESIGNS[k][isEn()?"en":"bn"][0]}
-function renderDesign(){
-  document.documentElement.setAttribute("data-design",DESIGN);
-  var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute("content",DESIGNS[DESIGN].theme);
-  var scheme=document.querySelector('meta[name="color-scheme"]');
-  if(scheme)scheme.setAttribute("content",DESIGNS[DESIGN].scheme);
-  var cards=document.querySelectorAll("[data-design-choice]");
-  for(var i=0;i<cards.length;i++){
-    var k=cards[i].getAttribute("data-design-choice"),d=DESIGNS[k];
-    if(!d)continue;
-    var nm=cards[i].querySelector(".demo-name"),ds=cards[i].querySelector(".demo-desc");
-    var tr=cards[i].querySelector(".demo-try"),nw=cards[i].querySelector(".demo-now");
-    if(nm)nm.textContent=d[isEn()?"en":"bn"][0];
-    if(ds)ds.textContent=d[isEn()?"en":"bn"][1];
-    if(tr)tr.textContent=t("designTry");
-    if(nw)nw.textContent=t("designNow");
-    cards[i].classList.toggle("active",k===DESIGN);
-    cards[i].setAttribute("aria-pressed",String(k===DESIGN));
-    cards[i].setAttribute("aria-label",designName(k)+t("designAria"));
-  }
-  setText("design-current",designName(DESIGN));
-  var st=document.getElementById("design-set-title");
-  if(st)st.style.color=(DESIGNS[DESIGN].scheme==="light")?"#17351f":"";
-}
-function applyDesign(k,announce){
-  if(!DESIGNS[k])return;
-  DESIGN=k;
-  try{localStorage.setItem(DESIGN_KEY,k)}catch(e){}
-  renderDesign();
-  if(announce)showToast(t("designToast")+designName(k));
-}
-function scrollToDesignDemo(){
-  var el=document.getElementById("design-demo");
-  if(el)el.scrollIntoView({behavior:document.body.classList.contains("calm")?"auto":"smooth",block:"start"});
-}
-document.addEventListener("click",function(e){
-  var card=e.target.closest&&e.target.closest("[data-design-choice]");
-  if(card){applyDesign(card.getAttribute("data-design-choice"),true);return}
-  if(e.target.closest&&e.target.closest("#design-jump")){scrollToDesignDemo();return}
-  if(e.target.closest&&e.target.closest("#design-set-btn")){
-    go("home");
-    setTimeout(scrollToDesignDemo,document.body.classList.contains("calm")?60:450);
-  }
-});
 
 /* Reactions (😲 / ❤️) live on this device only: one tap adds yours,
    tapping again takes it back. The count shown is this device's own —
