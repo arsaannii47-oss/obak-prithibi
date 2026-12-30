@@ -243,6 +243,27 @@ footer .gold-rule{max-width:22rem;margin:0 auto 1rem}
 .switch[aria-checked="true"] i{left:25px}
 .danger{border:1px solid rgba(248,113,113,.55);background:transparent;color:#fca5a5;border-radius:999px;padding:.5rem 1rem;font-weight:600;margin-top:1rem}
 .danger:disabled{opacity:.4}
+/* Feedback: golden-glass button + dialog; sending opens the reader's
+   own mail app addressed to the site owner's inbox (no server). */
+.fb-btn{font:inherit;cursor:pointer}
+footer .fb-btn{margin:0 0 1.25rem}
+#feedback{position:fixed;inset:0;z-index:92;display:flex;align-items:flex-end;justify-content:center;padding:1rem 1rem calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(4,6,13,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#feedback[hidden]{display:none}
+body.saver #feedback{backdrop-filter:none;-webkit-backdrop-filter:none}
+.fb-card{position:relative;width:min(100%,30rem);max-height:calc(100dvh - 2rem);overflow-y:auto;border-radius:26px;padding:1.5rem 1.35rem 1.35rem;background:linear-gradient(160deg,rgba(46,38,16,.92),rgba(13,18,36,.96) 55%);animation:enter .45s var(--ease) both}
+.fb-card h3{margin:0 2.5rem .35rem 0;color:#f9e29c;font-size:1.45rem;line-height:1.35}
+.fb-card .fb-desc{margin:0;color:#efe3c2;line-height:1.6}
+.fb-close{position:absolute;top:.85rem;right:.85rem;width:38px;height:38px;display:grid;place-items:center;border-radius:999px;color:#fff6dd;background:rgba(11,14,26,.55);border:1px solid rgba(245,197,66,.65)}
+.fb-close svg{width:17px;height:17px}
+.fb-field{display:block;margin-top:1.1rem;color:#f9e29c;font-weight:600}
+.fb-field input,.fb-field textarea{display:block;width:100%;margin-top:.45rem;border-radius:16px;border:1px solid rgba(212,175,55,.45);background:rgba(11,14,26,.72);color:#fff6dd;font:inherit;padding:.75rem .9rem;outline:0}
+.fb-field textarea{min-height:7.5rem;resize:vertical;line-height:1.6}
+.fb-field input::placeholder,.fb-field textarea::placeholder{color:#8f7f5c}
+.fb-field input:focus,.fb-field textarea:focus{border-color:rgba(245,197,66,.95);box-shadow:0 0 0 3px rgba(245,197,66,.22)}
+.fb-send{width:100%;margin-top:1.25rem;border:1px solid rgba(255,243,196,.9);border-radius:999px;padding:.8rem 1.3rem;font-weight:700;color:#241a02;background:linear-gradient(150deg,rgba(255,240,200,.95),rgba(245,197,66,.85) 45%,rgba(184,134,11,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(212,175,55,.35)}
+.fb-note{margin:.85rem 0 0;color:var(--dim);font-size:.92rem;line-height:1.6;text-align:center}
+.fb-direct{display:block;margin-top:.5rem;color:#f5c542;font-weight:600;text-align:center;overflow-wrap:anywhere}
+@media(min-width:640px){#feedback{align-items:center}}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 .75rem calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 nav.bottom .bar{position:relative;max-width:28rem;margin:0 auto;display:flex;gap:.25rem;border-radius:26px;padding:.5rem;touch-action:none;user-select:none;-webkit-user-select:none}
 nav.bottom .pill{position:absolute;top:.5rem;bottom:.5rem;left:.5rem;width:calc((100% - 1.75rem)/4);border-radius:20px;pointer-events:none;background:linear-gradient(150deg,rgba(255,240,200,.88),rgba(245,197,66,.72) 45%,rgba(184,134,11,.8));border:1px solid rgba(255,243,196,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -10px 18px rgba(146,96,0,.35),0 6px 18px rgba(212,175,55,.4);backdrop-filter:blur(6px) saturate(1.5);-webkit-backdrop-filter:blur(6px) saturate(1.5);will-change:transform}
@@ -466,7 +487,7 @@ if(!document.documentElement.classList.contains("intro-seen")){
   <section id="otd-sec" class="glass rise" aria-label="আজকের তারিখে ইতিহাসে"></section>
   <nav class="filters" id="filters" aria-label="বিষয় বেছে নাও"></nav>
   <div id="home-list"></div>
-  <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, আর্থ.কম, সাইটেকডেইলি, ইন্টারেস্টিং ইঞ্জিনিয়ারিং, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, ইউনিভার্স টুডে, জেডএমই সায়েন্স, ফিউচারিজম, নিউ অ্যাটলাস, অ্যাটলাস অবস্কিউরা, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা, ওয়্যার্ড, ভারতের দ্য হিন্দু, চীনের সিক্সথ টোন, জাপানের সোরা নিউজ ২৪, অস্ট্রেলিয়ান জিওগ্রাফিক, কানাডার সিবিসি, মেক্সিকো নিউজ ডেইলি, বোর্ড পান্ডা, দ্য মিরর ও নিটোরামা থেকে।</p></footer>
+  <footer><div class="gold-rule"></div><a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a><div><button type="button" class="tg-btn fb-btn" data-fb-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="fb-text">মতামত দাও</span></button></div><p id="foot-note">প্রতিটি ঘটনার নিচে আসল সূত্রের লিংক দেওয়া আছে — চাইলে নিজে যাচাই করে নিতে পারবে।</p><p id="foot-sources">নতুন ঘটনা আসে বিবিসি, নাসা, সায়েন্স ডেইলি, ফিজ.অর্গ, আর্থ.কম, সাইটেকডেইলি, ইন্টারেস্টিং ইঞ্জিনিয়ারিং, স্মিথসোনিয়ান, এনপিআর, লাইভ সায়েন্স, স্পেস.কম, নিউ সায়েন্টিস্ট, দ্য গার্ডিয়ান, পপুলার সায়েন্স, আর্থস্কাই, সায়েন্সঅ্যালার্ট, ইউনিভার্স টুডে, জেডএমই সায়েন্স, ফিউচারিজম, নিউ অ্যাটলাস, অ্যাটলাস অবস্কিউরা, এমআইটি নিউজ, ইএসএ, কোয়ান্টা ম্যাগাজিন, আর্স টেকনিকা, ওয়্যার্ড, ভারতের দ্য হিন্দু, চীনের সিক্সথ টোন, জাপানের সোরা নিউজ ২৪, অস্ট্রেলিয়ান জিওগ্রাফিক, কানাডার সিবিসি, মেক্সিকো নিউজ ডেইলি, বোর্ড পান্ডা, দ্য মিরর ও নিটোরামা থেকে।</p></footer>
 </section>
 
 <section id="view-search" class="view" aria-label="খোঁজ">
@@ -509,6 +530,11 @@ if(!document.documentElement.classList.contains("intro-seen")){
     <a class="tg-btn" href="https://t.me/obak_prithibi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.8z"/></svg><span class="tg-text">টেলিগ্রাম চ্যানেলে যোগ দাও</span></a>
   </div>
   <div class="panel glass" style="padding:1.25rem">
+    <b class="font-display" id="set-fb-t" style="color:#fff6dd;font-size:1.1rem">মতামত দাও</b>
+    <p class="meta" id="set-fb-d">সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
+    <button type="button" class="tg-btn fb-btn" data-fb-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="fb-text">মতামত দাও</span></button>
+  </div>
+  <div class="panel glass" style="padding:1.25rem">
     <b class="font-display" id="set-reset-t" style="color:#fff6dd;font-size:1.1rem">সব সেটিংস রিসেট</b>
     <p class="meta" id="set-reset-d">বড় লেখা, শান্ত অ্যানিমেশন আর ডেটা সেভার — সব আগের মতো (বন্ধ) হয়ে যাবে। পছন্দের পোস্ট মুছবে না।</p>
     <button class="danger" id="reset-settings">সব সেটিংস আগের মতো করো</button>
@@ -523,6 +549,21 @@ if(!document.documentElement.classList.contains("intro-seen")){
   </div>
 </section>
 </main>
+
+<div id="feedback" hidden role="dialog" aria-modal="true" aria-labelledby="fb-title">
+  <form class="fb-card glass" id="fb-form" novalidate>
+    <button type="button" class="fb-close" id="fb-close" aria-label="মতামতের বাক্স বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h3 class="font-display" id="fb-title">মতামত দাও</h3>
+    <p class="fb-desc" id="fb-desc">সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
+    <label class="fb-field"><span id="fb-name-label">তোমার নাম (না দিলেও চলবে)</span>
+      <input id="fb-name" type="text" autocomplete="name" maxlength="80" placeholder="যেমন: রাহাত"/></label>
+    <label class="fb-field"><span id="fb-msg-label">তোমার মতামত</span>
+      <textarea id="fb-msg" maxlength="4000" placeholder="এখানে লেখো…"></textarea></label>
+    <button type="submit" class="fb-send" id="fb-send">ইমেইলে পাঠাও</button>
+    <p class="fb-note" id="fb-note">পাঠাতে চাপ দিলে তোমার ইমেইল অ্যাপ খুলবে, মতামতটা তৈরি থাকবে — সেখান থেকে পাঠালেই পৌঁছে যাবে।</p>
+    <a class="fb-direct" id="fb-direct" href="mailto:arsaannii47@gmail.com">সরাসরি ইমেইল করো: arsaannii47@gmail.com</a>
+  </form>
+</div>
 
 <div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="বড় ছবি">
   <button type="button" class="lb-close" id="lb-close" aria-label="ছবি বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -602,6 +643,13 @@ bn:{
  saverDesc:"ধীর বা সীমিত ইন্টারনেটে হালকা চলবে — কার্ডের ছবি দেখাবে না, কম সূত্র থেকে খবর আনবে, অটো-আপডেট কম হবে, অ্যানিমেশন হালকা থাকবে। উপর থেকে টেনে আপডেট তখনো কাজ করবে।",
  saverAutoNote:"তোমার ইন্টারনেট ধীর বা সীমিত মনে হওয়ায় ডেটা সেভার নিজে থেকেই চালু করা হয়েছে। চাইলে বন্ধ করে দিতে পারো।",
  tgTitle:"টেলিগ্রাম চ্যানেল",tgDesc:"প্রতিদিনের সেরা অবাক ঘটনা টেলিগ্রামেও পাও।",
+ fbTitle:"মতামত দাও",fbDesc:"সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।",
+ fbBtn:"মতামত দাও",fbName:"তোমার নাম (না দিলেও চলবে)",fbNamePh:"যেমন: রাহাত",
+ fbMsg:"তোমার মতামত",fbMsgPh:"এখানে লেখো…",fbSend:"ইমেইলে পাঠাও",
+ fbNote:"পাঠাতে চাপ দিলে তোমার ইমেইল অ্যাপ খুলবে, মতামতটা তৈরি থাকবে — সেখান থেকে পাঠালেই পৌঁছে যাবে।",
+ fbDirect:"সরাসরি ইমেইল করো: ",fbEmpty:"আগে মতামতটা লেখো, তারপর পাঠাও।",
+ fbSubject:"অবাক পৃথিবী — মতামত",fbNamePrefix:"নাম: ",fbSign:"\n\n— অবাক পৃথিবী ওয়েবসাইট থেকে",
+ fbClose:"মতামতের বাক্স বন্ধ করো",
  resetTitle:"সব সেটিংস রিসেট",
  resetDesc:"বড় লেখা, শান্ত অ্যানিমেশন আর ডেটা সেভার — সব আগের মতো (বন্ধ) হয়ে যাবে। ভাষা আর পছন্দের পোস্ট বদলাবে না।",
  resetBtn:"সব সেটিংস আগের মতো করো",resetArmBtn:"নিশ্চিত তো? আবার চাপ দিলেই রিসেট হবে",
@@ -676,6 +724,13 @@ en:{
  saverDesc:"Runs light on slow or limited internet — no card photos, fewer sources, less auto-updating, lighter animation. Pulling from the top to update still works.",
  saverAutoNote:"Your internet looks slow or limited, so Data saver was turned on automatically. You can turn it off if you like.",
  tgTitle:"Telegram channel",tgDesc:"Get the best amazing story of the day on Telegram too.",
+ fbTitle:"Send feedback",fbDesc:"How do you like the site, which story did you enjoy, or what would make it better? Write it here — your feedback goes straight by email.",
+ fbBtn:"Send feedback",fbName:"Your name (optional)",fbNamePh:"e.g. Rahat",
+ fbMsg:"Your feedback",fbMsgPh:"Write here…",fbSend:"Send by email",
+ fbNote:"Tapping send opens your email app with the message ready — just send it from there and it will arrive.",
+ fbDirect:"Email directly: ",fbEmpty:"Write your feedback first, then send.",
+ fbSubject:"Obak Prithibi — Feedback",fbNamePrefix:"Name: ",fbSign:"\n\n— From the Obak Prithibi website",
+ fbClose:"Close the feedback box",
  resetTitle:"Reset all settings",
  resetDesc:"Large text, Calm animation and Data saver all go back to off. Your language and liked posts will not change.",
  resetBtn:"Reset all settings",resetArmBtn:"Are you sure? Tap again to reset",
@@ -847,6 +902,16 @@ function applyStaticLang(){
   setText("set-saver-t",t("saverText"));
   setText("saver-note",(typeof saverAuto!=="undefined"&&saverAuto)?t("saverAutoNote"):t("saverDesc"));
   setText("set-tg-t",t("tgTitle"));setText("set-tg-d",t("tgDesc"));
+  setText("set-fb-t",t("fbTitle"));setText("set-fb-d",t("fbDesc"));
+  var fbt=document.querySelectorAll(".fb-text");
+  for(var fi=0;fi<fbt.length;fi++)fbt[fi].textContent=t("fbBtn");
+  setText("fb-title",t("fbTitle"));setText("fb-desc",t("fbDesc"));
+  setText("fb-name-label",t("fbName"));setText("fb-msg-label",t("fbMsg"));
+  document.getElementById("fb-name").setAttribute("placeholder",t("fbNamePh"));
+  document.getElementById("fb-msg").setAttribute("placeholder",t("fbMsgPh"));
+  setText("fb-send",t("fbSend"));setText("fb-note",t("fbNote"));
+  setText("fb-direct",t("fbDirect")+"arsaannii47@gmail.com");
+  document.getElementById("fb-close").setAttribute("aria-label",t("fbClose"));
   setText("set-reset-t",t("resetTitle"));setText("set-reset-d",t("resetDesc"));
   setText("set-reset-note",t("resetNote"));
   setText("set-liked-t",t("likedTitle"));setText("clear-liked",t("clearLikedBtn"));
@@ -1265,7 +1330,40 @@ document.getElementById("lb-img").addEventListener("click",function(){
   this.classList.toggle("zoomed");
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape")closeLightbox();
+  if(e.key==="Escape"){closeLightbox();closeFeedback()}
+});
+/* Feedback by email: a static page has no server to receive a form,
+   so sending composes the message in the reader's own mail app,
+   addressed to the site owner's inbox. */
+var fbReturnFocus=null;
+function openFeedback(opener){
+  fbReturnFocus=opener||null;
+  document.getElementById("feedback").hidden=false;
+  document.body.classList.add("lb-lock");
+  document.getElementById("fb-msg").focus();
+}
+function closeFeedback(){
+  var fb=document.getElementById("feedback");
+  if(fb.hidden)return;
+  fb.hidden=true;
+  document.body.classList.remove("lb-lock");
+  if(fbReturnFocus&&document.contains(fbReturnFocus))fbReturnFocus.focus();
+  fbReturnFocus=null;
+}
+document.querySelectorAll("[data-fb-open]").forEach(function(b){
+  b.addEventListener("click",function(){openFeedback(b)});
+});
+document.getElementById("fb-close").addEventListener("click",closeFeedback);
+document.getElementById("feedback").addEventListener("click",function(e){
+  if(e.target===this)closeFeedback();
+});
+document.getElementById("fb-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var msg=document.getElementById("fb-msg").value.trim();
+  if(!msg){showToast(t("fbEmpty"));document.getElementById("fb-msg").focus();return}
+  var name=document.getElementById("fb-name").value.trim();
+  var body=(name?t("fbNamePrefix")+name+"\n\n":"")+msg+t("fbSign");
+  window.location.href="mailto:arsaannii47@gmail.com?subject="+encodeURIComponent(t("fbSubject"))+"&body="+encodeURIComponent(body);
 });
 var expandedStories={}; /* survives re-renders (refresh inserts, language switch) */
 function summaryHtml(s,large){
