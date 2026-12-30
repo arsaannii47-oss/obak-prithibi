@@ -256,6 +256,12 @@ body.saver #feedback{backdrop-filter:none;-webkit-backdrop-filter:none}
 .fb-close{position:absolute;top:.85rem;right:.85rem;width:38px;height:38px;display:grid;place-items:center;border-radius:999px;color:#fff6dd;background:rgba(11,14,26,.55);border:1px solid rgba(245,197,66,.65)}
 .fb-close svg{width:17px;height:17px}
 .fb-field{display:block;margin-top:1.1rem;color:#f9e29c;font-weight:600}
+.fb-rates{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}
+.fb-rate{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.5rem 1rem;border:1px solid rgba(212,175,55,.45);background:rgba(11,14,26,.6);color:#efe3c2;font-weight:600}
+.fb-rate .emo{font-size:1.1rem;line-height:1}
+.fb-rate.on{background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;border-color:rgba(255,243,196,.9);font-weight:700}
+.fb-rate.on .emo{display:inline-block;animation:pop .6s cubic-bezier(.34,1.4,.64,1)}
+@media(hover:hover){.fb-rate:hover{border-color:rgba(245,197,66,.95)}}
 .fb-field input,.fb-field textarea{display:block;width:100%;margin-top:.45rem;border-radius:16px;border:1px solid rgba(212,175,55,.45);background:rgba(11,14,26,.72);color:#fff6dd;font:inherit;padding:.75rem .9rem;outline:0}
 .fb-field textarea{min-height:7.5rem;resize:vertical;line-height:1.6}
 .fb-field input::placeholder,.fb-field textarea::placeholder{color:#8f7f5c}
@@ -531,7 +537,7 @@ if(!document.documentElement.classList.contains("intro-seen")){
   </div>
   <div class="panel glass" style="padding:1.25rem">
     <b class="font-display" id="set-fb-t" style="color:#fff6dd;font-size:1.1rem">মতামত দাও</b>
-    <p class="meta" id="set-fb-d">সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
+    <p class="meta" id="set-fb-d">একটা অপশনে চাপ দিলেই মতামত হয়ে যাবে, চাইলে নিচে লিখেও পাঠাতে পারো। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
     <button type="button" class="tg-btn fb-btn" data-fb-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="fb-text">মতামত দাও</span></button>
   </div>
   <div class="panel glass" style="padding:1.25rem">
@@ -554,10 +560,18 @@ if(!document.documentElement.classList.contains("intro-seen")){
   <form class="fb-card glass" id="fb-form" novalidate>
     <button type="button" class="fb-close" id="fb-close" aria-label="মতামতের বাক্স বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <h3 class="font-display" id="fb-title">মতামত দাও</h3>
-    <p class="fb-desc" id="fb-desc">সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
+    <p class="fb-desc" id="fb-desc">একটা অপশনে চাপ দিলেই মতামত হয়ে যাবে, চাইলে নিচে লিখেও পাঠাতে পারো। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।</p>
+    <div class="fb-field"><span id="fb-rate-label">সাইটটা কেমন লাগল?</span>
+      <div class="fb-rates" role="group" aria-labelledby="fb-rate-label">
+        <button type="button" class="fb-rate" data-fb-rate="great" aria-pressed="false"><span class="emo" aria-hidden="true">🤩</span><span data-fb-rate-text="great">দারুণ</span></button>
+        <button type="button" class="fb-rate" data-fb-rate="good" aria-pressed="false"><span class="emo" aria-hidden="true">👍</span><span data-fb-rate-text="good">ভালো</span></button>
+        <button type="button" class="fb-rate" data-fb-rate="okay" aria-pressed="false"><span class="emo" aria-hidden="true">😐</span><span data-fb-rate-text="okay">মোটামুটি</span></button>
+        <button type="button" class="fb-rate" data-fb-rate="bad" aria-pressed="false"><span class="emo" aria-hidden="true">👎</span><span data-fb-rate-text="bad">খারাপ</span></button>
+        <button type="button" class="fb-rate" data-fb-rate="better" aria-pressed="false"><span class="emo" aria-hidden="true">✨</span><span data-fb-rate-text="better">আরও ভালো করা যায়</span></button>
+      </div></div>
     <label class="fb-field"><span id="fb-name-label">তোমার নাম (না দিলেও চলবে)</span>
       <input id="fb-name" type="text" autocomplete="name" maxlength="80" placeholder="যেমন: রাহাত"/></label>
-    <label class="fb-field"><span id="fb-msg-label">তোমার মতামত</span>
+    <label class="fb-field"><span id="fb-msg-label">তোমার মতামত (না লিখলেও চলবে)</span>
       <textarea id="fb-msg" maxlength="4000" placeholder="এখানে লেখো…"></textarea></label>
     <button type="submit" class="fb-send" id="fb-send">ইমেইলে পাঠাও</button>
     <p class="fb-note" id="fb-note">পাঠাতে চাপ দিলে তোমার ইমেইল অ্যাপ খুলবে, মতামতটা তৈরি থাকবে — সেখান থেকে পাঠালেই পৌঁছে যাবে।</p>
@@ -643,11 +657,12 @@ bn:{
  saverDesc:"ধীর বা সীমিত ইন্টারনেটে হালকা চলবে — কার্ডের ছবি দেখাবে না, কম সূত্র থেকে খবর আনবে, অটো-আপডেট কম হবে, অ্যানিমেশন হালকা থাকবে। উপর থেকে টেনে আপডেট তখনো কাজ করবে।",
  saverAutoNote:"তোমার ইন্টারনেট ধীর বা সীমিত মনে হওয়ায় ডেটা সেভার নিজে থেকেই চালু করা হয়েছে। চাইলে বন্ধ করে দিতে পারো।",
  tgTitle:"টেলিগ্রাম চ্যানেল",tgDesc:"প্রতিদিনের সেরা অবাক ঘটনা টেলিগ্রামেও পাও।",
- fbTitle:"মতামত দাও",fbDesc:"সাইটটা কেমন লাগল, কোন ঘটনা ভালো লাগল, বা কী বদলালে আরও ভালো হবে — লিখে পাঠাও। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।",
+ fbTitle:"মতামত দাও",fbDesc:"একটা অপশনে চাপ দিলেই মতামত হয়ে যাবে, চাইলে নিচে লিখেও পাঠাতে পারো। মতামত সরাসরি ইমেইলে পৌঁছে যাবে।",
  fbBtn:"মতামত দাও",fbName:"তোমার নাম (না দিলেও চলবে)",fbNamePh:"যেমন: রাহাত",
- fbMsg:"তোমার মতামত",fbMsgPh:"এখানে লেখো…",fbSend:"ইমেইলে পাঠাও",
+ fbMsg:"তোমার মতামত (না লিখলেও চলবে)",fbMsgPh:"এখানে লেখো…",fbSend:"ইমেইলে পাঠাও",
  fbNote:"পাঠাতে চাপ দিলে তোমার ইমেইল অ্যাপ খুলবে, মতামতটা তৈরি থাকবে — সেখান থেকে পাঠালেই পৌঁছে যাবে।",
- fbDirect:"সরাসরি ইমেইল করো: ",fbEmpty:"আগে মতামতটা লেখো, তারপর পাঠাও।",
+ fbDirect:"সরাসরি ইমেইল করো: ",fbEmpty:"আগে একটা অপশন বেছে নাও বা মতামত লেখো, তারপর পাঠাও।",
+ fbRateLabel:"সাইটটা কেমন লাগল?",fbRateGreat:"দারুণ",fbRateGood:"ভালো",fbRateOkay:"মোটামুটি",fbRateBad:"খারাপ",fbRateBetter:"আরও ভালো করা যায়",fbRatePrefix:"মতামত: ",
  fbSubject:"অবাক পৃথিবী — মতামত",fbNamePrefix:"নাম: ",fbSign:"\n\n— অবাক পৃথিবী ওয়েবসাইট থেকে",
  fbClose:"মতামতের বাক্স বন্ধ করো",
  resetTitle:"সব সেটিংস রিসেট",
@@ -724,11 +739,12 @@ en:{
  saverDesc:"Runs light on slow or limited internet — no card photos, fewer sources, less auto-updating, lighter animation. Pulling from the top to update still works.",
  saverAutoNote:"Your internet looks slow or limited, so Data saver was turned on automatically. You can turn it off if you like.",
  tgTitle:"Telegram channel",tgDesc:"Get the best amazing story of the day on Telegram too.",
- fbTitle:"Send feedback",fbDesc:"How do you like the site, which story did you enjoy, or what would make it better? Write it here — your feedback goes straight by email.",
+ fbTitle:"Send feedback",fbDesc:"Tap an option and that is your feedback — or write more below. Your feedback goes straight by email.",
  fbBtn:"Send feedback",fbName:"Your name (optional)",fbNamePh:"e.g. Rahat",
- fbMsg:"Your feedback",fbMsgPh:"Write here…",fbSend:"Send by email",
+ fbMsg:"Your feedback (optional)",fbMsgPh:"Write here…",fbSend:"Send by email",
  fbNote:"Tapping send opens your email app with the message ready — just send it from there and it will arrive.",
- fbDirect:"Email directly: ",fbEmpty:"Write your feedback first, then send.",
+ fbDirect:"Email directly: ",fbEmpty:"Pick an option or write your feedback first, then send.",
+ fbRateLabel:"How do you like the site?",fbRateGreat:"Amazing",fbRateGood:"Good",fbRateOkay:"Okay",fbRateBad:"Bad",fbRateBetter:"Could be better",fbRatePrefix:"Rating: ",
  fbSubject:"Obak Prithibi — Feedback",fbNamePrefix:"Name: ",fbSign:"\n\n— From the Obak Prithibi website",
  fbClose:"Close the feedback box",
  resetTitle:"Reset all settings",
@@ -907,6 +923,9 @@ function applyStaticLang(){
   for(var fi=0;fi<fbt.length;fi++)fbt[fi].textContent=t("fbBtn");
   setText("fb-title",t("fbTitle"));setText("fb-desc",t("fbDesc"));
   setText("fb-name-label",t("fbName"));setText("fb-msg-label",t("fbMsg"));
+  setText("fb-rate-label",t("fbRateLabel"));
+  var frt=document.querySelectorAll("[data-fb-rate-text]");
+  for(var fri=0;fri<frt.length;fri++)frt[fri].textContent=fbRateLabel(frt[fri].getAttribute("data-fb-rate-text"));
   document.getElementById("fb-name").setAttribute("placeholder",t("fbNamePh"));
   document.getElementById("fb-msg").setAttribute("placeholder",t("fbMsgPh"));
   setText("fb-send",t("fbSend"));setText("fb-note",t("fbNote"));
@@ -1336,11 +1355,25 @@ document.addEventListener("keydown",function(e){
    so sending composes the message in the reader's own mail app,
    addressed to the site owner's inbox. */
 var fbReturnFocus=null;
+var fbRating="";
+function fbRateLabel(key){
+  return t({great:"fbRateGreat",good:"fbRateGood",okay:"fbRateOkay",bad:"fbRateBad",better:"fbRateBetter"}[key]||"fbRateGood");
+}
+document.querySelectorAll("[data-fb-rate]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var key=b.getAttribute("data-fb-rate");
+    fbRating=(fbRating===key)?"":key; /* tap again to undo */
+    document.querySelectorAll("[data-fb-rate]").forEach(function(x){
+      var on=x.getAttribute("data-fb-rate")===fbRating;
+      x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false");
+    });
+  });
+});
 function openFeedback(opener){
   fbReturnFocus=opener||null;
   document.getElementById("feedback").hidden=false;
   document.body.classList.add("lb-lock");
-  document.getElementById("fb-msg").focus();
+  var firstRate=document.querySelector("[data-fb-rate]");if(firstRate)firstRate.focus();
 }
 function closeFeedback(){
   var fb=document.getElementById("feedback");
@@ -1360,10 +1393,14 @@ document.getElementById("feedback").addEventListener("click",function(e){
 document.getElementById("fb-form").addEventListener("submit",function(e){
   e.preventDefault();
   var msg=document.getElementById("fb-msg").value.trim();
-  if(!msg){showToast(t("fbEmpty"));document.getElementById("fb-msg").focus();return}
+  if(!msg&&!fbRating){showToast(t("fbEmpty"));var fr=document.querySelector("[data-fb-rate]");if(fr)fr.focus();return}
   var name=document.getElementById("fb-name").value.trim();
-  var body=(name?t("fbNamePrefix")+name+"\n\n":"")+msg+t("fbSign");
-  window.location.href="mailto:arsaannii47@gmail.com?subject="+encodeURIComponent(t("fbSubject"))+"&body="+encodeURIComponent(body);
+  var lines=[];
+  if(fbRating)lines.push(t("fbRatePrefix")+fbRateLabel(fbRating));
+  if(name)lines.push(t("fbNamePrefix")+name);
+  if(msg)lines.push(msg);
+  var subject=t("fbSubject")+(fbRating?" — "+fbRateLabel(fbRating):"");
+  window.location.href="mailto:arsaannii47@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(lines.join("\n\n")+t("fbSign"));
 });
 var expandedStories={}; /* survives re-renders (refresh inserts, language switch) */
 function summaryHtml(s,large){
