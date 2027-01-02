@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en" class="lang-en">
 <head>
 <meta charset="utf-8"/>
 <script>
@@ -89,17 +89,16 @@
 <link rel="dns-prefetch" href="https://th-thumbnailer.cdn-si-edu.com">
 <link rel="dns-prefetch" href="https://ichef.bbci.co.uk">
 <link rel="dns-prefetch" href="https://api.wikimedia.org">
-<script>/* Language + entry animation, decided before first paint: a saved
-   language (Bangla/English) applies at once; with none saved, the
-   first-visit language chooser is shown and the entry animation waits
-   for the choice. The animation itself plays on the first visit only. */
+<script>/* Language + entry animation, decided before first paint: English is
+   the default, while an explicitly saved Bangla/English choice on this
+   device is respected. The entry animation plays on the first visit only. */
 try{
   var savedLang=window.localStorage?localStorage.getItem("obak-prithibi-lang-v1"):null;
-  if(savedLang==="en"){document.documentElement.className+=" lang-en";document.documentElement.lang="en"}
-  else if(savedLang!=="bn")document.documentElement.className+=" lang-pending";
+  if(savedLang==="bn"){document.documentElement.className="";document.documentElement.lang="bn"}
+  else{document.documentElement.className="lang-en";document.documentElement.lang="en"}
   if(window.localStorage&&localStorage.getItem("obak-prithibi-intro-seen")==="1")document.documentElement.className+=" intro-seen";
 }catch(e){
-  document.documentElement.className+=" lang-pending";
+  document.documentElement.className="lang-en";document.documentElement.lang="en";
   try{if(window.sessionStorage&&sessionStorage.getItem("obak-prithibi-intro-seen")==="1")document.documentElement.className+=" intro-seen"}catch(e2){}
 }
 </script>
@@ -389,23 +388,11 @@ html.intro-seen #intro{display:none!important}
 #intro.calm .earth-real{opacity:1;animation:none}
 #intro.calm .intro-title span,#intro.calm .intro-sub{animation-delay:0s;animation-duration:.01s}
 @media(prefers-reduced-motion:reduce){#intro{animation:none}}
-/* Language: English display type, first-visit chooser, settings switch */
+/* Language: English display type and settings switch. The page stays
+   hidden until the saved/default language has been applied, so neither
+   language flashes first and then flips. */
 html.lang-en .font-display{font-family:Georgia,"Times New Roman","Noto Serif Bengali",serif}
-body.lang-lock{overflow:hidden}
-#lang-chooser{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:1rem;overflow-y:auto;background:radial-gradient(720px 520px at 50% 42%,rgba(38,64,140,.5),transparent 65%),radial-gradient(520px 380px at 50% 46%,rgba(212,175,55,.16),transparent 70%),rgba(5,7,15,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:enter .6s var(--ease) both}
-#lang-chooser[hidden]{display:none}
-.lc-card{width:min(100%,26rem);border-radius:28px;padding:2rem 1.5rem 1.6rem;text-align:center;margin:auto}
-.lc-card .logo{width:84px;height:84px;border-radius:50%;object-fit:cover;border:1px solid rgba(245,197,66,.65);box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 5px rgba(212,175,55,.12)}
-.lc-kicker{color:#f5c542;font-weight:600;margin:1rem 0 0}
-.lc-card h2{color:#fff6dd;font-size:1.9rem;line-height:1.35;margin:.5rem 0 0}
-.lc-card h2 span{font-size:1.45rem}
-.lc-sub{color:#efe3c2;line-height:1.65;margin:.75rem 0 0}
-.lc-btns{display:grid;gap:.75rem;margin-top:1.4rem}
-.lc-btn{display:flex;flex-direction:column;align-items:center;gap:.15rem;border-radius:20px;padding:1rem;border:1px solid rgba(245,197,66,.65);background:linear-gradient(150deg,rgba(255,240,200,.2),rgba(212,175,55,.12) 45%,rgba(13,18,36,.65));color:#fff6dd;box-shadow:inset 0 1px 0 rgba(255,240,200,.45),0 10px 26px rgba(0,0,0,.4)}
-.lc-btn b{font-size:1.45rem;line-height:1.3}
-.lc-btn span{color:var(--dim);font-size:.95rem}
-@media(hover:hover){.lc-btn:hover{border-color:rgba(245,197,66,.95);box-shadow:inset 0 1px 0 rgba(255,240,200,.55),0 12px 30px rgba(212,175,55,.35)}}
-.lc-note{color:var(--dim);font-size:.9rem;line-height:1.6;margin:1.1rem 0 0}
+html:not(.lang-ready) main,html:not(.lang-ready) nav.bottom,html:not(.lang-ready) #banner,html:not(.lang-ready) #pull-ind{visibility:hidden}
 .lang-seg{display:flex;gap:.5rem;flex-shrink:0;flex-wrap:wrap}
 .lang-seg button{border-radius:999px;padding:.5rem 1.15rem;font-weight:700;color:#efe3c2;background:rgba(13,18,36,.72);border:1px solid rgba(212,175,55,.45)}
 .lang-seg button.active{background:linear-gradient(180deg,#f5c542,#b8860b);color:#241a02;border-color:transparent}
@@ -492,20 +479,7 @@ if(!document.documentElement.classList.contains("intro-seen")){
   for(var ii=0;ii<introImgs.length;ii++)introImgs[ii].src=introImgs[ii].getAttribute("data-src");
 }
 </script>
-<div id="lang-chooser" hidden role="dialog" aria-modal="true" aria-labelledby="lc-title">
-  <div class="lc-card glass">
-    <img class="logo" src="data:image/webp;base64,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" alt="অবাক পৃথিবীর লোগো · Obak Prithibi logo" width="256" height="256" decoding="async"/>
-    <p class="lc-kicker">✦ অবাক পৃথিবী · Obak Prithibi</p>
-    <h2 id="lc-title" class="font-display">ভাষা বেছে নাও<br/><span>Choose your language</span></h2>
-    <p class="lc-sub">কোন ভাষায় সব ঘটনা পড়তে চাও?<br/>Which language would you like to read in?</p>
-    <div class="lc-btns">
-      <button type="button" class="lc-btn" data-lang="bn"><b>বাংলা</b><span>সব ঘটনা বাংলায় পড়ো</span></button>
-      <button type="button" class="lc-btn" data-lang="en"><b>English</b><span>Read every story in English</span></button>
-    </div>
-    <p class="lc-note">পরে সেটিংস থেকে যেকোনো সময় বদলানো যাবে<br/>You can change this anytime in Settings</p>
-  </div>
-</div>
-<noscript><style>#intro{display:none}</style><p style="padding:1rem;text-align:center">অবাক পৃথিবী — পৃথিবীর অদ্ভুত সত্যি ঘটনা, মজার খবর, বিজ্ঞান ও প্রকৃতির বিস্ময় বাংলায়। সব ঘটনা পড়তে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করো।</p></noscript>
+<noscript><style>#intro{display:none}main,nav.bottom{visibility:visible}</style><p style="padding:1rem;text-align:center">Obak Prithibi — strange true stories, funny news, science and wonders of nature. Turn on JavaScript in your browser to read every story. · অবাক পৃথিবী — সব ঘটনা পড়তে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করো।</p></noscript>
 <div id="banner"></div>
 <div id="pull-ind" class="glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span id="pull-txt">আপডেট করতে আরও টানো</span></div>
 <div id="toast" class="glass" role="status"></div>
@@ -564,8 +538,8 @@ if(!document.documentElement.classList.contains("intro-seen")){
   <div class="panel glass">
     <div class="row"><div class="txt"><b id="lang-set-title">ভাষা</b><p id="lang-set-desc">পুরো সাইট কোন ভাষায় দেখাবে — সঙ্গে সঙ্গে বদলে যাবে, আর এই ডিভাইসে সেভ থাকবে</p></div>
       <div class="lang-seg" role="group" aria-label="ভাষা / Language">
-        <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
-        <button type="button" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="bn" aria-pressed="false">বাংলা</button>
+        <button type="button" class="active" data-lang="en" aria-pressed="true">English</button>
       </div></div>
   </div>
   <div class="panel glass">
@@ -679,18 +653,17 @@ function saveLiked(){
   storeSet(LIKED_KEY,liked);
 }
 /* ---- Language: Bangla / English for the whole site ----
-   First visit (nothing saved) shows a chooser; the choice is saved on
-   this device and can be changed anytime in Settings, applying at
-   once. Every story carries both languages where it can: live feed
-   stories keep their original English beside the Bangla translation,
+   English is the default when nothing is saved; an explicit choice is
+   saved on this device, respected on return, and can be changed anytime
+   in Settings, applying at once. Every story carries both languages
+   where it can: live feed stories keep their original English beside
+   the Bangla translation,
    and older Bangla-only cards are translated on demand (as they
    scroll into view) and cached on the device, so each card is
    translated only once. Category and source names stay canonical
    Bangla keys internally and are labelled per language. */
 var LANG_KEY="obak-prithibi-lang-v1";
-var LANG=(function(){try{var v=localStorage.getItem(LANG_KEY);return v==="en"||v==="bn"?v:null}catch(e){return null}})();
-var langChosen=!!LANG;
-if(!LANG)LANG="bn";
+var LANG=(function(){try{var v=localStorage.getItem(LANG_KEY);return v==="en"||v==="bn"?v:"en"}catch(e){return "en"}})();
 function isEn(){return LANG==="en"}
 function num(n){return isEn()?String(n):bn(n)}
 var STR={
@@ -1034,7 +1007,10 @@ function applyStaticLang(){
   }
   setText("clear-liked",t("clearLikedBtn"));
   setText("reset-notice","");setText("notice","");
+  var heroLogo=document.querySelector(".brand .logo");
+  if(heroLogo)heroLogo.alt=isEn()?"Obak Prithibi logo — a blue Earth inside a golden flame swirl":"অবাক পৃথিবীর লোগো — সোনালি আগুনের ঘূর্ণির মাঝে নীল পৃথিবী";
   updateIntroLang();
+  document.documentElement.classList.add("lang-ready");
 }
 function updateIntroLang(){
   var intro=document.getElementById("intro");
@@ -1068,39 +1044,19 @@ function applyLang(){
   if(lbStory&&!document.getElementById("lightbox").hidden)openLightbox(lbStory,true);
   observeCards();
 }
-function chooseLang(v,fromChooser){
-  LANG=v;langChosen=true;
+function chooseLang(v){
+  LANG=v;
   /* Queued card translations were for the old language; drop them so
      the new language's cards start translating at once. */
   if(typeof transQueue!=="undefined"){transQueue=[];transQueued={};transFailed={};transTries={}}
   try{localStorage.setItem(LANG_KEY,v)}catch(e){}
-  document.documentElement.classList.remove("lang-pending");
-  var chooser=document.getElementById("lang-chooser");
-  if(chooser)chooser.hidden=true;
-  document.body.classList.remove("lang-lock");
   applyLang();
-  if(fromChooser){
-    document.dispatchEvent(new Event("obak-lang-chosen"));
-    startEntryFetch();
-  }else{
-    showToast(t("langChanged"));
-  }
+  showToast(t("langChanged"));
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-lang]");
   if(!b)return;
-  var fromChooser=!!b.closest("#lang-chooser");
-  if(!fromChooser&&b.getAttribute("data-lang")===LANG)return;
-  chooseLang(b.getAttribute("data-lang"),fromChooser);
-});
-/* While the first-visit chooser is up, Tab stays inside it. */
-document.getElementById("lang-chooser").addEventListener("keydown",function(e){
-  if(e.key!=="Tab")return;
-  var btns=this.querySelectorAll("[data-lang]");
-  if(!btns.length)return;
-  var first=btns[0],last=btns[btns.length-1];
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  chooseLang(b.getAttribute("data-lang"));
 });
 
 
@@ -3187,7 +3143,6 @@ function scheduleRetry(){
   },failRetries===1?25000:60000);
 }
 function checkForUpdate(manual,force,announce){
-  if(!langChosen&&!manual)return; /* first visit: language first */
   if(updating){
     /* A pull during an automatic check still gets its feedback. */
     if(manual){manualWanted=true;setCollecting(true)}
@@ -3460,7 +3415,7 @@ function pullBegin(x,y,target,pointerId){
   if(view!=="home")return; /* refresh feedback lives on the home feed */
   if(updating||document.body.classList.contains("intro-lock"))return;
   if(!atPageTop())return;
-  if(target&&target.closest&&target.closest("nav.bottom,#intro,#lightbox,#lang-chooser,input,textarea,select"))return;
+  if(target&&target.closest&&target.closest("nav.bottom,#intro,#lightbox,input,textarea,select"))return;
   pullStartX=x;pullStartY=y;pullDy=0;pullPointerId=pointerId;pullBuzzed=false;
 }
 function pullMove(x,y){
@@ -3550,20 +3505,12 @@ document.addEventListener("visibilitychange",function(){
 loadLiveCache();
 applyTransCache();
 applyLang();
-if(!langChosen){
-  /* First visit: ask the language before anything else. The entry
-     animation and the first fresh-story fetch wait for the choice. */
-  document.getElementById("lang-chooser").hidden=false;
-  document.body.classList.add("lang-lock");
-  var firstLangBtn=document.querySelector("#lang-chooser [data-lang]");
-  if(firstLangBtn)firstLangBtn.focus();
-}
 /* Entering the page fetches fresh stories at once — the same live check
    as a pull-refresh, with the collecting pill showing over the baked
    content (never blocking it) and a toast counting what arrived, newest
    on top. Data saver still fetches, just the light feed set and smaller
    caps, so the top story is fresh on every visit either way. */
-if(langChosen)startEntryFetch();
+startEntryFetch();
 </script>
 <script>
 /* Entry animation, tuned for a steady 60fps on mid-range phones:
@@ -3702,10 +3649,7 @@ if(langChosen)startEntryFetch();
     else decoded();
   }
   }
-  /* First visit: the language chooser comes first, then the entry. */
-  if(document.documentElement.classList.contains("lang-pending"))
-    document.addEventListener("obak-lang-chosen",begin);
-  else begin();
+  begin();
 })();
 </script>
 </body>
